@@ -304,6 +304,8 @@
     roadMarks = [],
     roadH = 0,
     roadBand = 0,
+    roadTukW = 0, // tuk-tuk width in px
+    roadTukOff = 0, // how far right of the centre line it drives
     roadAt = 0, // length the car is at now
     roadGoal = 0, // length the scroll position asks for
     roadAnim = 0;
@@ -335,7 +337,10 @@
     const firstWrap = roadSecs[0].querySelector('.wrap');
     const gutter = firstWrap.offsetLeft + parseFloat(getComputedStyle(firstWrap).paddingLeft);
     const wide = gutter >= 48;
-    roadBand = wide ? Math.min(30, gutter * 0.5) : Math.max(7, Math.min(11, gutter * 0.5));
+    roadBand = wide ? Math.min(38, gutter * 0.5) : Math.max(7, Math.min(18, gutter * 0.5));
+    // The tuk-tuk: big enough to read, never wider than the margin allows.
+    roadTukW = wide ? Math.max(roadBand * 0.72, Math.min(24, gutter * 0.48)) : Math.min(gutter * 0.62, 16);
+    roadTukOff = Math.max(0, (roadBand - roadTukW) / 2) * 0.9;
     const xs = [gutter / 2, W - gutter / 2];
     let side = 0,
       d = 'M' + xs[0] + ' 0';
@@ -389,8 +394,8 @@
       roadStones.append(c);
       return { l, el: c };
     });
-    // The tuk-tuk fits its side of the road: its carriage is 15 units wide.
-    roadCarShape.setAttribute('transform', 'scale(' + ((roadBand * 0.64) / 15).toFixed(3) + ')');
+    // The drawing is 15 units wide, wheels included.
+    roadCarShape.setAttribute('transform', 'scale(' + (roadTukW / 15).toFixed(3) + ')');
     road.classList.add('ready');
     roadGoal = goalLen();
     roadAt = roadGoal; // after a rebuild, no long drive from the top
@@ -412,7 +417,7 @@
       o = roadBase.getPointAtLength(Math.max(l - 3, 0));
     const ang = Math.atan2(q.y - o.y, q.x - o.x);
     // Keep to the right-hand side of the road, as in Cambodia.
-    const off = roadBand * 0.17,
+    const off = roadTukOff,
       x = p.x - Math.sin(ang) * off,
       y = p.y + Math.cos(ang) * off;
     roadCar.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ((ang * 180) / Math.PI).toFixed(1) + ')');
