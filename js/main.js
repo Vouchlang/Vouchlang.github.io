@@ -389,8 +389,8 @@
       roadStones.append(c);
       return { l, el: c };
     });
-    // The car fits the road: about two thirds of its width.
-    roadCarShape.setAttribute('transform', 'scale(' + ((roadBand * 0.62) / 10).toFixed(3) + ')');
+    // The tuk-tuk fits its side of the road: its carriage is 15 units wide.
+    roadCarShape.setAttribute('transform', 'scale(' + ((roadBand * 0.64) / 15).toFixed(3) + ')');
     road.classList.add('ready');
     roadGoal = goalLen();
     roadAt = roadGoal; // after a rebuild, no long drive from the top
@@ -412,7 +412,7 @@
       o = roadBase.getPointAtLength(Math.max(l - 3, 0));
     const ang = Math.atan2(q.y - o.y, q.x - o.x);
     // Keep to the right-hand side of the road, as in Cambodia.
-    const off = roadBand * 0.2,
+    const off = roadBand * 0.17,
       x = p.x - Math.sin(ang) * off,
       y = p.y + Math.cos(ang) * off;
     roadCar.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ((ang * 180) / Math.PI).toFixed(1) + ')');
