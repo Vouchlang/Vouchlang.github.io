@@ -76,7 +76,7 @@ Use only the facts below. Never invent degrees, awards, employers, numbers, test
 | Homework auto-check system | December 2026, in planning | Python, MySQL |
 
 **USEA mobile app**
-The University of South-East Asia's app for Android and iPhone (private repository `Vouchlang/USEA_MOBILE_APP`). Guests browse events, programs, scholarships and the career center without an account; students and guardians sign in for their schedule, attendance, results and payments. Khmer and English. Vouchlang leads its development; two other developers have also contributed. Store links: Google Play `com.edu.usea_app`, App Store id6469110623. Google Play showed 1K+ downloads in December 2026.
+The University of South-East Asia's app for Android and iPhone. Guests browse events, programs, scholarships and the career center without an account; students and guardians sign in for their schedule, attendance, results and payments. Khmer and English. Vouchlang leads its development; two other developers have also contributed. Store links: Google Play `com.edu.usea_app`, App Store id6469110623. Google Play showed 1K+ downloads in December 2026.
 - The card shows an illustration of the home screen built from the app's own menu labels, not screenshots. The store screenshots show a real student's photo, name, ID, marks and a phone number, so never copy them.
 
 **IT Helpdesk and Asset Management System**
