@@ -1181,8 +1181,8 @@
         to { width: 100%; }
       }
       .lightbox {
-        width: min(1200px, 94vw);
-        max-width: none;
+        width: fit-content;
+        max-width: 94vw;
         padding: 0;
         border: 1px solid var(--line);
         border-radius: 16px;
@@ -1197,8 +1197,10 @@
       }
       .lightbox img {
         display: block;
-        width: 100%;
+        width: auto;
         height: auto;
+        max-width: min(1200px, calc(94vw - 2px));
+        max-height: calc(100dvh - 120px);
       }
       .lightbox-bar {
         display: flex;
@@ -1218,6 +1220,58 @@
         color: var(--ink);
         font: 600 14px Onest, Siemreap, sans-serif;
         cursor: pointer;
+      }
+
+      .thumbs {
+        margin-top: 28px;
+      }
+      .thumbs-h {
+        margin-bottom: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--soft);
+      }
+      .thumbs ul {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .thumb {
+        display: block;
+        width: 100%;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg);
+        color: var(--ink);
+        font: 500 13px Onest, Siemreap, sans-serif;
+        text-align: left;
+        cursor: zoom-in;
+        transition:
+          transform 0.35s var(--ease),
+          border-color 0.3s;
+      }
+      .thumb img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        object-position: top;
+        transition: transform 0.8s var(--ease);
+      }
+      .thumb span {
+        display: block;
+        padding: 7px 10px;
+        border-top: 1px solid var(--line);
+      }
+      .thumb:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+      }
+      .thumb:hover img {
+        transform: scale(1.05);
       }
 
       /* Self-evaluation demo */
@@ -1997,9 +2051,9 @@
             <p class="eyebrow" data-t="pj.eye"><b>02</b> Projects</p>
             <h2 data-t="pj.h">Software for problems I see on campus</h2>
             <p class="note" data-t="pj.note">
-              The Helpdesk pictures are real screenshots with sample data. The
-              self-evaluation card is a working demo, and the homework steps
-              are an illustration.
+              The Helpdesk and self-evaluation pictures are real screenshots
+              with sample data. The small self-evaluation card is a working
+              demo, and the homework steps are an illustration.
             </p>
           </div>
 
@@ -2088,6 +2142,20 @@
                 <ul class="tags">
                   <li data-t="se.tag">Web app</li>
                 </ul>
+                <div class="thumbs">
+                  <p class="thumbs-h" data-t="se.shots">Screens from the real tool</p>
+                  <ul>
+                    <li><button type="button" class="thumb"><img src="images/self-eval/questions.webp" width="912" height="1200" loading="lazy" decoding="async"
+                      alt="The self-evaluation form in Khmer, with two questions answered on a 1 to 5 scale"
+                      data-alt-km="ទម្រង់វាយតម្លៃខ្លួនឯង ដែលបានឆ្លើយសំណួរពីរ តាមមាត្រដ្ឋានពី ១ ដល់ ៥" /><span data-t="se.s1">Questions</span></button></li>
+                    <li><button type="button" class="thumb"><img src="images/self-eval/result.webp" width="912" height="1200" loading="lazy" decoding="async"
+                      alt="A sample result: a total of 21 out of 30, its level and what it means"
+                      data-alt-km="លទ្ធផលគំរូ៖ ពិន្ទុសរុប ២១ លើ ៣០ កម្រិត និងអត្ថន័យរបស់វា" /><span data-t="se.s2">Result</span></button></li>
+                    <li><button type="button" class="thumb"><img src="images/self-eval/setup.webp" width="912" height="1200" loading="lazy" decoding="async"
+                      alt="The lecturer’s setup page for editing the title, instructions, scale labels and questions"
+                      data-alt-km="ទំព័រកំណត់របស់គ្រូបង្រៀន សម្រាប់កែចំណងជើង សេចក្តីណែនាំ ស្លាកមាត្រដ្ឋាន និងសំណួរ" /><span data-t="se.s3">Lecturer setup</span></button></li>
+                  </ul>
+                </div>
               </div>
               <div class="art">
                 <div class="demo">
@@ -2342,7 +2410,7 @@
     </footer>
 
     <dialog class="lightbox" id="shotDlg" aria-labelledby="shotCap">
-      <img id="shotBig" alt="" width="1200" height="750" />
+      <img id="shotBig" alt="" />
       <div class="lightbox-bar">
         <span id="shotCap"></span>
         <button type="button" id="shotClose" data-t="hd.close">Close</button>
@@ -2398,7 +2466,7 @@
           'edu.hsn': 'វិទ្យាល័យ ១០ មករា ១៩៧៩',
           'pj.eye': '<b>០២</b> គម្រោង',
           'pj.h': 'កម្មវិធីសម្រាប់បញ្ហាដែលខ្ញុំឃើញនៅសាកលវិទ្យាល័យ',
-          'pj.note': 'រូបភាពប្រព័ន្ធជំនួយបច្ចេកទេស ជារូបថតអេក្រង់ពិត ដែលប្រើទិន្នន័យគំរូ។ ឧបករណ៍វាយតម្លៃខ្លួនឯង ជាគំរូដែលអាចសាកល្បងបាន ហើយជំហានកិច្ចការផ្ទះ ជារូបគំនូរពន្យល់។',
+          'pj.note': 'រូបភាពប្រព័ន្ធជំនួយបច្ចេកទេស និងឧបករណ៍វាយតម្លៃខ្លួនឯង ជារូបថតអេក្រង់ពិត ដែលប្រើទិន្នន័យគំរូ។ កាតវាយតម្លៃខ្លួនឯងតូច ជាគំរូដែលអាចសាកល្បងបាន ហើយជំហានកិច្ចការផ្ទះ ជារូបគំនូរពន្យល់។',
           'pj.i1': '០១ / ០៣',
           'pj.i2': '០២ / ០៣',
           'pj.i3': '០៣ / ០៣',
@@ -2419,6 +2487,10 @@
           'se.p':
             'និស្សិតវាយតម្លៃខ្លួនឯងម្តងមួយសំណួរ បន្ទាប់មកមើលពិន្ទុសរុប និងអត្ថន័យរបស់វា។ គ្រូបង្រៀនកំណត់សំណួរ មាត្រដ្ឋាន និងចន្លោះពិន្ទុដោយខ្លួនឯង។ ខ្ញុំបង្កើតវាសម្រាប់គ្រូម្នាក់ទៀត ដើម្បីប្រើជាមួយនិស្សិតរបស់គាត់។',
           'se.tag': 'កម្មវិធីគេហទំព័រ',
+          'se.shots': 'ផ្ទាំងពីឧបករណ៍ពិត',
+          'se.s1': 'សំណួរ',
+          'se.s2': 'លទ្ធផល',
+          'se.s3': 'ការកំណត់របស់គ្រូបង្រៀន',
           'demo.lo': 'មិនទាន់',
           'demo.hi': 'ល្អណាស់',
           'demo.note':
@@ -2811,20 +2883,26 @@
         if (hasIO)
           new IntersectionObserver(([e]) => (e.isIntersecting ? playShots() : stopShots()), { threshold: 0.4 }).observe(shotBox);
         const dlg = $('shotDlg');
-        $('shotOpen').onclick = () => {
-          const im = shotImgs[si];
+        let zoomFrom = null;
+        const openZoom = (im, cap, from) => {
           if (!dlg.showModal) { window.open(im.src, '_blank', 'noopener'); return; }
-          picked = true;
-          stopShots();
           $('shotBig').src = im.src;
           $('shotBig').alt = im.alt;
-          $('shotCap').textContent = shotBtns[si].textContent;
+          $('shotCap').textContent = cap;
+          zoomFrom = from;
           dlg.showModal();
         };
+        $('shotOpen').onclick = () => {
+          picked = true;
+          stopShots();
+          openZoom(shotImgs[si], shotBtns[si].textContent, $('shotOpen'));
+        };
+        document.querySelectorAll('.thumb').forEach((b) => (b.onclick = () => openZoom(b.querySelector('img'), b.querySelector('span').textContent, b)));
         $('shotClose').onclick = () => dlg.close();
         dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-        dlg.addEventListener('close', () => $('shotOpen').focus({ preventScroll: true }));
-        shotImgs.forEach((im) => (im.dataset.altEn = im.alt));
+        dlg.addEventListener('close', () => (zoomFrom || $('shotOpen')).focus({ preventScroll: true }));
+        const altImgs = [...document.querySelectorAll('img[data-alt-km]')];
+        altImgs.forEach((im) => (im.dataset.altEn = im.alt));
 
         // Language switch (English / Khmer). The choice is kept only in the address (?lang=km), never stored.
         const nodes = [...document.querySelectorAll('[data-t]')];
@@ -2839,7 +2917,7 @@
           });
           document.title = UI[l].title;
           $('photo').alt = UI[l].alt;
-          shotImgs.forEach((im) => (im.alt = l === 'km' ? im.dataset.altKm : im.dataset.altEn));
+          altImgs.forEach((im) => (im.alt = l === 'km' ? im.dataset.altKm : im.dataset.altEn));
           $('shotOpen').setAttribute('aria-label', UI[l].zoom);
           shotBox.querySelector('.shot-tabs').setAttribute('aria-label', UI[l].screens);
           document
