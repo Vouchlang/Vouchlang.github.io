@@ -58,7 +58,7 @@ Use only the facts below. Never invent degrees, awards, employers, numbers, test
 
 | Project | Status | Technology |
 |---|---|---|
-| IT Helpdesk and Asset Management System | Since June 2026, now being built | Laravel, MySQL, Figma |
+| IT Helpdesk and Asset Management System | Since June 2026; built, now being improved (confirmed December 2026) | Laravel, MySQL, Figma |
 | USEA Verify | August to October 2026, working demo | PHP, MySQL |
 | Student self-evaluation tool | November 2026 | Web app |
 | Homework auto-check system | December 2026, in planning | Python, MySQL |
