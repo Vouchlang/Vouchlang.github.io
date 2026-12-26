@@ -156,7 +156,7 @@ Ask Vouchlang for these. Until they are given, leave them off the page. Do not s
 - [x] Permission from USEA to show USEA Verify publicly: not given; it is still in testing, so it is off the page
 - [x] Correct course name: "Computer for Administrator" (confirmed)
 - In Khmer, Vouchlang is called គ្រូបង្រៀន, not សាស្ត្រាចារ្យ
-- [ ] Vouchlang to check every Khmer string (the `KM` object in the script). Vouchlang chose to publish the Khmer version before this check (December 2026).
+- [x] Vouchlang checked the Khmer text (the `KM` object in `js/i18n.js`) and approved it on 26 December 2026.
 
 ## Privacy
 
