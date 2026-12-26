@@ -32,6 +32,13 @@
     />
     <script>
       document.documentElement.classList.add('js');
+      // Theme: ?theme=dark or ?theme=light, otherwise the device setting. Never stored.
+      (function (r) {
+        var t = new URLSearchParams(location.search).get('theme');
+        if (t !== 'dark' && t !== 'light')
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        r.dataset.theme = t;
+      })(document.documentElement);
     </script>
     <link rel="stylesheet" href="css/style.css" />
   </head>
@@ -52,6 +59,25 @@
           <a href="#skills" data-t="nav.skills">Skills</a>
           <a href="#contact" data-t="nav.contact">Contact</a>
         </nav>
+        <button
+          class="theme-btn"
+          id="themeBtn"
+          type="button"
+          aria-label="Switch to dark mode"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <mask id="moonCut">
+              <rect width="24" height="24" fill="#fff" />
+              <circle class="cut" cx="24" cy="4" r="7" fill="#000" />
+            </mask>
+            <circle class="core" cx="12" cy="12" r="5" mask="url(#moonCut)" />
+            <g class="rays">
+              <path
+                d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"
+              />
+            </g>
+          </svg>
+        </button>
         <div class="lang" role="group" aria-label="Language">
           <span class="knob" aria-hidden="true"></span>
           <button type="button" data-lang="en" lang="en" aria-pressed="true">
@@ -253,8 +279,9 @@
             <h2 data-t="pj.h">Software for problems I see on campus</h2>
             <p class="note" data-t="pj.note">
               The Helpdesk and self-evaluation pictures are real screenshots
-              with sample data. The small self-evaluation card is a working
-              demo, and the homework steps are an illustration.
+              with sample data, and the small self-evaluation card is a working
+              demo. The USEA app phone and the homework steps are
+              illustrations.
             </p>
           </div>
 
@@ -264,10 +291,107 @@
                 <div class="pj-meta">
                   <span class="when"
                     ><span class="pulse" aria-hidden="true"></span
+                    ><span data-t="ua.when"
+                      >Since 2023 · on Google Play and the App Store</span
+                    ></span
+                  ><span class="idx" data-t="pj.i1">01 / 04</span>
+                </div>
+                <h3 data-t="ua.h">USEA mobile app</h3>
+                <p data-t="ua.p">
+                  The University of South-East Asia’s app for Android and
+                  iPhone. Anyone can browse events, programs, scholarships and
+                  the career center without an account. Students and guardians
+                  sign in to see their schedule, attendance, results and
+                  payments. I lead its development, and it works in Khmer and
+                  English.
+                </p>
+                <div class="nums">
+                  <div>
+                    <b data-t="ua.dl">1K+</b
+                    ><span data-t="ua.n1">downloads on Google Play</span>
+                  </div>
+                  <div>
+                    <b data-count="2">2</b
+                    ><span data-t="ua.n2">app stores</span>
+                  </div>
+                  <div>
+                    <b data-count="2">2</b
+                    ><span data-t="ua.n3">languages</span>
+                  </div>
+                </div>
+                <ul class="tags" lang="en">
+                  <li>Flutter</li>
+                  <li>Dart</li>
+                  <li>GetX</li>
+                </ul>
+                <div class="stores">
+                  <a
+                    class="btn ghost small"
+                    href="https://play.google.com/store/apps/details?id=com.edu.usea_app"
+                    target="_blank"
+                    rel="noopener"
+                    ><span lang="en">Google Play</span
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 17 17 7M9 7h8v8" /></svg
+                  ></a>
+                  <a
+                    class="btn ghost small"
+                    href="https://apps.apple.com/kh/app/university-of-south-east-asia/id6469110623"
+                    target="_blank"
+                    rel="noopener"
+                    ><span lang="en">App Store</span
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 17 17 7M9 7h8v8" /></svg
+                  ></a>
+                </div>
+              </div>
+              <div class="art">
+                <figure class="phone" id="ua" data-view="guest">
+                  <div class="ph-screen">
+                    <div class="ph-head">
+                      <span class="ph-logo" aria-hidden="true">U</span>
+                      <span class="ph-name" lang="en"
+                        >University of South-East Asia</span
+                      >
+                    </div>
+                    <div class="ph-seg" role="group" aria-label="Who is using the app">
+                      <span class="ph-knob" aria-hidden="true"></span>
+                      <button type="button" data-v="guest" aria-pressed="true" data-t="ua.guest">Guest</button>
+                      <button type="button" data-v="student" aria-pressed="false" data-t="ua.student">Student</button>
+                    </div>
+                    <ul class="ph-grid" data-for="guest">
+                      <li style="--d: 0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span data-t="ua.ev">Events</span></li>
+                      <li style="--d: 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h4L19 9l-4-4L5 15zM13 7l4 4"/></svg><span data-t="ua.rg">Registration</span></li>
+                      <li style="--d: 2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-5a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h6z"/></svg><span data-t="ua.pr">Program</span></li>
+                      <li style="--d: 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg><span data-t="ua.sc">Scholarship</span></li>
+                      <li style="--d: 4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5h6v2M3 13h18"/></svg><span data-t="ua.cr">Career Center</span></li>
+                      <li style="--d: 5"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg><span data-t="ua.vd">Video</span></li>
+                    </ul>
+                    <ul class="ph-grid" data-for="student" hidden>
+                      <li style="--d: 0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span data-t="ua.sh">Schedule</span></li>
+                      <li style="--d: 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-7M12 19V5M19 19v-10"/></svg><span data-t="ua.pf">Performance</span></li>
+                      <li style="--d: 2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg><span data-t="ua.at">Attendance</span></li>
+                      <li style="--d: 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span data-t="ua.in">Insurance</span></li>
+                      <li style="--d: 4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span data-t="ua.py">Payment</span></li>
+                      <li style="--d: 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-t="ua.fb">Feedback</span></li>
+                    </ul>
+                  </div>
+                  <figcaption data-t="ua.cap">
+                    Illustration of the home screen, with the app’s own menu
+                  </figcaption>
+                </figure>
+              </div>
+            </article>
+
+            <article class="pj card rv">
+              <div class="pj-text">
+                <div class="pj-meta">
+                  <span class="when"
+                    ><span class="pulse" aria-hidden="true"></span
                     ><span data-t="hd.when"
                       >Since June 2026 · built, now improving it</span
                     ></span
-                  ><span class="idx" data-t="pj.i1">01 / 03</span>
+                  ><span class="idx" data-t="pj.i2">02 / 04</span>
                 </div>
                 <h3 data-t="hd.h">IT Helpdesk and Asset Management System</h3>
                 <p data-t="hd.p">
@@ -331,7 +455,7 @@
                   <span class="when"
                     ><span class="dot" aria-hidden="true"></span
                     ><span data-t="se.when">November 2026</span></span
-                  ><span class="idx" data-t="pj.i2">02 / 03</span>
+                  ><span class="idx" data-t="pj.i3">03 / 04</span>
                 </div>
                 <h3 data-t="se.h">Student self-evaluation tool</h3>
                 <p data-t="se.p">
@@ -390,7 +514,7 @@
                     ><span data-t="hw.when"
                       >December 2026 · in planning</span
                     ></span
-                  ><span class="idx" data-t="pj.i3">03 / 03</span>
+                  ><span class="idx" data-t="pj.i4">04 / 04</span>
                 </div>
                 <h3 data-t="hw.h">Homework auto-check system</h3>
                 <p data-t="hw.p">

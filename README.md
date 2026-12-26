@@ -69,10 +69,15 @@ Use only the facts below. Never invent degrees, awards, employers, numbers, test
 
 | Project | Status | Technology |
 |---|---|---|
+| USEA mobile app | Since 2023; on Google Play and the App Store (added December 2026) | Flutter, Dart, GetX |
 | IT Helpdesk and Asset Management System | Since June 2026; built, now being improved (confirmed December 2026) | Laravel, MySQL, Figma |
 | USEA Verify | August to October 2026, working demo | PHP, MySQL |
 | Student self-evaluation tool | November 2026 | Web app |
 | Homework auto-check system | December 2026, in planning | Python, MySQL |
+
+**USEA mobile app**
+The University of South-East Asia's app for Android and iPhone (private repository `Vouchlang/USEA_MOBILE_APP`). Guests browse events, programs, scholarships and the career center without an account; students and guardians sign in for their schedule, attendance, results and payments. Khmer and English. Vouchlang leads its development; two other developers have also contributed. Store links: Google Play `com.edu.usea_app`, App Store id6469110623. Google Play showed 1K+ downloads in December 2026.
+- The card shows an illustration of the home screen built from the app's own menu labels, not screenshots. The store screenshots show a real student's photo, name, ID, marks and a phone number, so never copy them.
 
 **IT Helpdesk and Asset Management System**
 Manages IT equipment and repair requests in one place.
@@ -138,7 +143,7 @@ Do not add skill percentages or star ratings.
 - **Fonts:** Unbounded for headings, Onest for body text, **Siemreap for all Khmer text**
 - Large flat areas of colour, clear headings and plenty of space
 - Body text around 17px, and nothing below 13px
-- Follow the visitor's light or dark setting
+- Follow the visitor's light or dark setting, with a button in the top bar to switch. The choice is kept only in the address (`?theme=dark`), never stored.
 - Respect the reduced-motion setting
 - Avoid purple gradients, emoji icons, slogans and heavy animation
 

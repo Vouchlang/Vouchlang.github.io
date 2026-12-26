@@ -287,6 +287,60 @@
   const altImgs = [...document.querySelectorAll('img[data-alt-km]')];
   altImgs.forEach((im) => (im.dataset.altEn = im.alt));
 
+  // Theme switch (light / dark). Kept only in the address (?theme=dark), never stored.
+  // The head script in index.html sets the first theme before the page is drawn.
+  const themeBtn = $('themeBtn');
+  const themeMetas = [...document.querySelectorAll('meta[name="theme-color"]')];
+  let themeChosen = /^(dark|light)$/.test(new URLSearchParams(location.search).get('theme') || '');
+  function paintTheme(t) {
+    root.dataset.theme = t;
+    themeMetas.forEach((m) => (m.content = t === 'dark' ? '#02343F' : '#F0EDCC'));
+    themeBtn.setAttribute('aria-label', UI[L][t === 'dark' ? 'toLight' : 'toDark']);
+  }
+  themeBtn.onclick = () => {
+    const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    themeChosen = true;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('theme', t);
+      history.replaceState(null, '', u);
+    } catch (e) {}
+    if (reduce || !document.startViewTransition) return paintTheme(t);
+    // The new colours grow out of the button as a circle.
+    const r = themeBtn.getBoundingClientRect();
+    const x = r.left + r.width / 2,
+      y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => paintTheme(t)).ready.then(() =>
+      root.animate(
+        { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + end + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' },
+      ),
+    );
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!themeChosen) paintTheme(e.matches ? 'dark' : 'light');
+  });
+
+  // USEA app illustration: switch between the guest and student home screens.
+  const ua = $('ua');
+  const uaBtns = [...ua.querySelectorAll('.ph-seg button')];
+  const uaGrids = [...ua.querySelectorAll('.ph-grid')];
+  uaBtns.forEach(
+    (b) =>
+      (b.onclick = () => {
+        const v = b.dataset.v;
+        if (ua.dataset.view === v) return;
+        ua.dataset.view = v;
+        uaBtns.forEach((x) => x.setAttribute('aria-pressed', x === b));
+        uaGrids.forEach((g) => {
+          const on = g.dataset.for === v;
+          g.hidden = !on;
+          g.classList.toggle('in', on);
+        });
+      }),
+  );
+
   // Language switch (English / Khmer). The choice is kept only in the address (?lang=km), never stored.
   const nodes = [...document.querySelectorAll('[data-t]')];
   const EN = new Map(nodes.map((n) => [n, n.innerHTML]));
@@ -303,6 +357,8 @@
     altImgs.forEach((im) => (im.alt = l === 'km' ? im.dataset.altKm : im.dataset.altEn));
     $('shotOpen').setAttribute('aria-label', UI[l].zoom);
     shotBox.querySelector('.shot-tabs').setAttribute('aria-label', UI[l].screens);
+    ua.querySelector('.ph-seg').setAttribute('aria-label', UI[l].who);
+    paintTheme(root.dataset.theme);
     document
       .querySelector('.lang')
       .setAttribute('aria-label', UI[l].lang);
