@@ -287,6 +287,171 @@
   const altImgs = [...document.querySelectorAll('img[data-alt-km]')];
   altImgs.forEach((im) => (im.dataset.altEn = im.alt));
 
+  // Road: a road behind the page, built from where the sections are. It runs
+  // straight down the side margins and makes rounded bends to cross over only in
+  // the gaps between sections, so it never sits behind text. A small car drives
+  // along it as the visitor scrolls, easing after the scroll position so the
+  // motion stays smooth; milestones fill in as it passes each section heading.
+  const road = $('road');
+  const roadMain = road.parentElement;
+  const roadSecs = [...roadMain.querySelectorAll(':scope > .sec')];
+  const [roadEdge, roadBase, roadLane, roadDone] = road.querySelectorAll('path');
+  const roadStones = road.querySelector('.road-stones');
+  const roadCar = road.querySelector('.road-car');
+  const roadCarShape = road.querySelector('.car');
+  let roadTable = [],
+    roadLen = 0,
+    roadMarks = [],
+    roadH = 0,
+    roadBand = 0,
+    roadAt = 0, // length the car is at now
+    roadGoal = 0, // length the scroll position asks for
+    roadAnim = 0;
+  if (reduce) road.classList.add('still');
+  // Position inside main, ignoring the slide-in transforms of revealed elements.
+  const offY = (el) => {
+    let y = 0;
+    for (; el && el !== roadMain; el = el.offsetParent) y += el.offsetTop;
+    return y;
+  };
+  function lenAtY(y) {
+    // y only grows along the road, so binary search the samples by y.
+    let lo = 0,
+      hi = roadTable.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (roadTable[mid].y < y) lo = mid + 1;
+      else hi = mid;
+    }
+    const b = roadTable[lo],
+      a = roadTable[lo - 1];
+    if (!a || b.y === a.y) return b.l;
+    return a.l + ((y - a.y) / (b.y - a.y)) * (b.l - a.l);
+  }
+  function buildRoad() {
+    const W = roadMain.clientWidth;
+    roadH = roadMain.offsetHeight;
+    if (!W || !roadH) return;
+    const firstWrap = roadSecs[0].querySelector('.wrap');
+    const gutter = firstWrap.offsetLeft + parseFloat(getComputedStyle(firstWrap).paddingLeft);
+    const wide = gutter >= 48;
+    roadBand = wide ? Math.min(30, gutter * 0.5) : Math.max(7, Math.min(11, gutter * 0.5));
+    const xs = [gutter / 2, W - gutter / 2];
+    let side = 0,
+      d = 'M' + xs[0] + ' 0';
+    for (let i = 0; wide && i < roadSecs.length - 1; i++) {
+      const a = roadSecs[i].querySelector('.wrap'),
+        b = roadSecs[i + 1].querySelector('.wrap');
+      const g0 = offY(a) + a.offsetHeight,
+        g1 = offY(b),
+        gap = g1 - g0;
+      if (gap < 80) continue;
+      // A rounded Z: quarter bend, straight across, quarter bend.
+      const R = Math.min(90, gap * 0.4),
+        top = (g0 + g1) / 2 - R;
+      const from = xs[side],
+        to = xs[1 - side],
+        dir = to > from ? 1 : -1;
+      d += 'L' + from + ' ' + top;
+      d += 'A' + R + ' ' + R + ' 0 0 ' + (dir > 0 ? 0 : 1) + ' ' + (from + dir * R) + ' ' + (top + R);
+      d += 'L' + (to - dir * R) + ' ' + (top + R);
+      d += 'A' + R + ' ' + R + ' 0 0 ' + (dir > 0 ? 1 : 0) + ' ' + to + ' ' + (top + 2 * R);
+      side = 1 - side;
+    }
+    d += 'L' + xs[side] + ' ' + roadH;
+    road.setAttribute('viewBox', '0 0 ' + W + ' ' + roadH);
+    [roadEdge, roadBase, roadLane, roadDone].forEach((p) => p.setAttribute('d', d));
+    roadEdge.setAttribute('stroke-width', roadBand);
+    roadBase.setAttribute('stroke-width', Math.max(roadBand - 3, 3));
+    roadLen = roadBase.getTotalLength();
+    roadDone.style.strokeDasharray = roadLen + ' ' + roadLen;
+    roadTable = [];
+    for (let l = 0; l < roadLen; l += 4) {
+      const p = roadBase.getPointAtLength(l);
+      roadTable.push({ l, y: p.y });
+    }
+    roadTable.push({ l: roadLen, y: roadH });
+    // Milestones: one beside each section heading, and one where the road ends.
+    const r = wide ? Math.min(6.5, roadBand * 0.26) : 3.5;
+    const ys = roadSecs
+      .map((s) => s.querySelector('.eyebrow'))
+      .filter(Boolean)
+      .map((e) => offY(e) + e.offsetHeight / 2);
+    ys.push(roadH - r - 6);
+    roadStones.replaceChildren();
+    roadMarks = ys.map((my) => {
+      const l = lenAtY(my),
+        p = roadBase.getPointAtLength(l);
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', p.x.toFixed(1));
+      c.setAttribute('cy', p.y.toFixed(1));
+      c.setAttribute('r', r);
+      roadStones.append(c);
+      return { l, el: c };
+    });
+    // The car fits the road: about two thirds of its width.
+    roadCarShape.setAttribute('transform', 'scale(' + ((roadBand * 0.62) / 10).toFixed(3) + ')');
+    road.classList.add('ready');
+    roadGoal = goalLen();
+    roadAt = roadGoal; // after a rebuild, no long drive from the top
+    drawRoad();
+  }
+  function goalLen() {
+    // Follow a line just below the middle of the screen; near the bottom of the
+    // page the line slides down, so the car reaches the end when the page does.
+    const max = root.scrollHeight - innerHeight,
+      t = max > 0 ? Math.min(scrollY / max, 1) : 1;
+    const y = innerHeight * (0.55 + 0.45 * t ** 4) - roadMain.getBoundingClientRect().top;
+    return lenAtY(Math.min(Math.max(y, 0), roadH));
+  }
+  function drawRoad() {
+    const l = Math.min(Math.max(roadAt, 0), roadLen);
+    roadDone.style.strokeDashoffset = roadLen - l;
+    const p = roadBase.getPointAtLength(l),
+      q = roadBase.getPointAtLength(Math.min(l + 3, roadLen)),
+      o = roadBase.getPointAtLength(Math.max(l - 3, 0));
+    const ang = Math.atan2(q.y - o.y, q.x - o.x);
+    // Keep to the right-hand side of the road, as in Cambodia.
+    const off = roadBand * 0.2,
+      x = p.x - Math.sin(ang) * off,
+      y = p.y + Math.cos(ang) * off;
+    roadCar.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ((ang * 180) / Math.PI).toFixed(1) + ')');
+    roadMarks.forEach((m) => m.el.classList.toggle('on', !reduce && m.l <= l + 1));
+  }
+  function stepRoad() {
+    const diff = roadGoal - roadAt;
+    // Ease towards the scroll position, with a speed limit so long jumps still read as driving.
+    const move = Math.sign(diff) * Math.min(Math.abs(diff) * 0.1, 90);
+    roadAt = Math.abs(diff) < 0.4 ? roadGoal : roadAt + move;
+    drawRoad();
+    roadAnim = roadAt === roadGoal ? 0 : requestAnimationFrame(stepRoad);
+  }
+  addEventListener(
+    'scroll',
+    () => {
+      if (!roadTable.length || reduce) return;
+      roadGoal = goalLen();
+      if (!roadAnim) roadAnim = requestAnimationFrame(stepRoad);
+    },
+    { passive: true },
+  );
+  let roadQueued = false;
+  const queueRoad = () => {
+    if (roadQueued) return;
+    roadQueued = true;
+    requestAnimationFrame(() => {
+      roadQueued = false;
+      buildRoad();
+    });
+  };
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(queueRoad);
+    ro.observe(roadMain);
+    roadSecs.forEach((s) => ro.observe(s));
+  } else addEventListener('resize', queueRoad);
+  if (document.fonts) document.fonts.ready.then(queueRoad);
+  queueRoad();
+
   // Theme switch (light / dark). The choice is saved in the visitor's own browser
   // (localStorage 'nv-theme') and never sent anywhere. The head script in
   // index.html reads it and sets the first theme before the page is drawn.

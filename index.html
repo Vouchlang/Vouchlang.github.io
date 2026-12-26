@@ -220,6 +220,21 @@
     </div>
 
     <main>
+      <!-- Road: drawn by js/main.js from the section positions. Decoration only. -->
+      <svg class="road" id="road" aria-hidden="true" focusable="false">
+        <path class="road-edge" />
+        <path class="road-base" />
+        <path class="road-lane" />
+        <path class="road-done" />
+        <g class="road-stones"></g>
+        <g class="road-car">
+          <g class="car">
+            <rect class="car-body" x="-8.5" y="-5" width="17" height="10" rx="3.5" />
+            <rect class="car-glass" x="2" y="-3.6" width="3.6" height="7.2" rx="1.2" />
+            <rect class="car-glass" x="-6" y="-3.4" width="2.4" height="6.8" rx="1" />
+          </g>
+        </g>
+      </svg>
       <section class="sec" id="about">
         <div class="wrap about">
           <div class="about-text rv">

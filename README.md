@@ -143,6 +143,7 @@ Do not add skill percentages or star ratings.
 - **Fonts:** Unbounded for headings, Onest for body text, **Siemreap for all Khmer text**
 - Large flat areas of colour, clear headings and plenty of space
 - Body text around 17px, and nothing below 13px
+- A road runs down the page margins behind the sections and crosses sides only in the gaps between them. A small car drives along it as the visitor scrolls, and a milestone fills in at each section. It is decoration only, and with reduced motion it shows as a still road.
 - Follow the visitor's light or dark setting, with a button in the top bar to switch. The choice is remembered between visits in the visitor's own browser. A `?theme=dark` or `?theme=light` link still works.
 - Respect the reduced-motion setting
 - Avoid purple gradients, emoji icons, slogans and heavy animation

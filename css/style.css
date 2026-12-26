@@ -1991,6 +1991,81 @@ html:not(.js) .flow li::before {
   }
 }
 
+/* ---------- Road ---------- */
+/* A road down the page margins, crossing sides only in the gaps between sections.
+   js/main.js builds the path; the travelled line and the car follow the scroll. */
+main {
+  position: relative;
+}
+main > .sec > .wrap {
+  position: relative;
+  z-index: 1;
+}
+.road {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.road path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.road-edge {
+  stroke: var(--line);
+}
+.road-base {
+  stroke: color-mix(in srgb, var(--ink) 6%, var(--bg));
+}
+.road-lane {
+  stroke: color-mix(in srgb, var(--ink) 22%, var(--bg));
+  stroke-width: 1.6;
+  stroke-dasharray: 12 16;
+  stroke-linecap: butt;
+}
+.road-done {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  opacity: 0.6;
+}
+.road-stones circle {
+  fill: var(--bg);
+  stroke: var(--soft);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 0.45s,
+    stroke 0.45s,
+    transform 0.6s var(--ease);
+}
+.road-stones circle.on {
+  fill: var(--accent);
+  stroke: var(--accent);
+  transform: scale(1.3);
+}
+.car-body {
+  fill: var(--accent);
+}
+.car-glass {
+  fill: var(--bg);
+  opacity: 0.75;
+}
+.road:not(.ready),
+.road.still .road-done,
+.road.still .road-car {
+  display: none;
+}
+@media print {
+  .road {
+    display: none;
+  }
+}
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html {
