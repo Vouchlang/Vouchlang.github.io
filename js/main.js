@@ -348,7 +348,9 @@
       }),
   );
 
-  // Language switch (English / Khmer). The choice is kept only in the address (?lang=km), never stored.
+  // Language switch (English / Khmer). The choice is saved in the visitor's own
+  // browser (localStorage 'nv-lang') and never sent anywhere. A ?lang=km link
+  // still opens in Khmer, and the address keeps ?lang=km so links can be shared.
   const nodes = [...document.querySelectorAll('[data-t]')];
   const EN = new Map(nodes.map((n) => [n, n.innerHTML]));
   const langBtns = [...document.querySelectorAll('.lang button')];
@@ -378,6 +380,9 @@
     setMenu(top.classList.contains('open'));
     if (byUser) {
       try {
+        localStorage.setItem('nv-lang', l);
+      } catch (e) {}
+      try {
         const u = new URL(location.href);
         l === 'km'
           ? u.searchParams.set('lang', 'km')
@@ -401,5 +406,19 @@
   const prefersKm = (navigator.languages || [navigator.language]).some(
     (x) => /^km/i.test(x || ''),
   );
-  setLang(asked === 'km' || (!asked && prefersKm) ? 'km' : 'en', false);
+  let saved = null;
+  try {
+    saved = localStorage.getItem('nv-lang');
+  } catch (e) {}
+  // A ?lang= link wins, then the saved choice, then the browser's languages.
+  const first = asked
+    ? asked === 'km'
+      ? 'km'
+      : 'en'
+    : saved === 'km' || saved === 'en'
+      ? saved
+      : prefersKm
+        ? 'km'
+        : 'en';
+  setLang(first, false);
 }

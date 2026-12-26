@@ -24,7 +24,7 @@ Vouchlang's pronouns are not given. On the page, write in the first person ("I t
 - Static site: plain HTML, CSS and JavaScript, split by job: markup in `index.html`, styles in `css/`, scripts in `js/`.
 - Scripts are ordinary `<script>` files, not modules, so the page still works when opened straight from the folder.
 - No database, backend, login, framework or build step.
-- No tracking, no cookies, and no visitor data saved or sent. One exception, chosen by Vouchlang (December 2026): the light/dark choice is saved in the visitor's own browser (`localStorage`, key `nv-theme`) so it is remembered between visits. It is never sent anywhere.
+- No tracking, no cookies, and no visitor data saved or sent. Two exceptions, chosen by Vouchlang (December 2026): the light/dark choice and the English/Khmer choice are saved in the visitor's own browser (`localStorage`, keys `nv-theme` and `nv-lang`) so they are remembered between visits. They are never sent anywhere.
 - The only outside resource is Google Fonts. Keep a fallback font for each.
 - Put images in an `images/` folder, compressed, each with alt text.
 - The page must open correctly by double-clicking `index.html`.
