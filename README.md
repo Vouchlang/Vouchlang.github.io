@@ -168,6 +168,8 @@ This site is public, and so is everything in its repository. Never add:
 
 ## Putting it online with GitHub Pages
 
+**Live since 26 December 2026:** https://vouchlang.github.io/ (repository `Vouchlang/Vouchlang.github.io`, Pages from `main`, `/ (root)`). To update the site, commit and push to `main`; GitHub rebuilds it in about a minute.
+
 Ask Vouchlang before making anything public.
 
 1. Create a public GitHub repository and add `index.html` at the top level, with `images/` if it is used.
