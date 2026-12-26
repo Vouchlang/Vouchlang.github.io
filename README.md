@@ -21,7 +21,8 @@ Vouchlang's pronouns are not given. On the page, write in the first person ("I t
 
 ## Technical rules
 
-- Static site: HTML, CSS and a little plain JavaScript in one `index.html`.
+- Static site: plain HTML, CSS and JavaScript, split by job: markup in `index.html`, styles in `css/`, scripts in `js/`.
+- Scripts are ordinary `<script>` files, not modules, so the page still works when opened straight from the folder.
 - No database, backend, login, framework or build step.
 - No tracking, no cookies, and no visitor data saved or sent.
 - The only outside resource is Google Fonts. Keep a fallback font for each.
@@ -30,9 +31,19 @@ Vouchlang's pronouns are not given. On the page, write in the first person ("I t
 
 ```text
 portfolio/
-├── index.html
+├── index.html        page content (English text lives here)
 ├── README.md
-└── images/        (only when real photos or screenshots are added)
+├── css/
+│   └── style.css     all styles: colours, layout, animation
+├── js/
+│   ├── contact.js    contact links (edit this to add or hide one)
+│   ├── i18n.js       Khmer text and the labels used in both languages
+│   └── main.js       behaviour: language switch, demo, scroll effects, screenshots
+└── images/
+    ├── favicon.svg
+    ├── narom-vouchlang.jpg
+    ├── helpdesk/     Helpdesk screenshots
+    └── self-eval/    self-evaluation tool screenshots
 ```
 
 ## Page content
@@ -111,7 +122,7 @@ Do not add skill percentages or star ratings.
 ### 7. Contact
 
 - Faculty of Science and Technology, University of South-East Asia (USEA), Cambodia
-- Contact links are set in the `contact` object in the script at the bottom of `index.html`. Empty ones stay hidden.
+- Contact links are set in `js/contact.js`. Empty ones stay hidden.
 
 ## Design
 
@@ -141,7 +152,7 @@ Ask Vouchlang for these. Until they are given, leave them off the page. Do not s
 - [x] Public contact links: email, Telegram and GitHub are in. Facebook is skipped for now (Vouchlang's choice). No LinkedIn.
 - [x] Profile photo: cropped to `images/narom-vouchlang.jpg` (ID badge and the second person at the left edge cut out). Keep the original `my_pf.jpg` out of the public repository.
 - [x] Degrees and past work experience: education (high school 2018; Bachelor of Science in IT 2022 at USEA; Master of Science in IT at USEA now). Work: now Head of Mobile App Development and Lecturer at USEA; before, Graphic Designer at Cafe 101 (no dates given)
-- [ ] Project screenshots that are safe to show: Helpdesk done (`images/helpdesk/`: login, dashboard, assets, repairs). They were taken from a throwaway copy filled with the project's sample data, with every person renamed to "Staff Member 1", "Technician 1" and so on. Self-evaluation done (`images/self-eval/`: questions, result, lecturer setup). The tool lives as a Claude artifact, not in Documents/USEA_Teaching; the pictures were taken from a local copy with sample answers, and they leave out the leftover test entries in its settings. The homework checker is still in planning.
+- [ ] Project screenshots that are safe to show: Helpdesk done (`images/helpdesk/`: login, dashboard, assets, repairs). They were taken from a throwaway copy filled with the project's sample data, with every person renamed to "Staff Member 1", "Technician 1" and so on. Self-evaluation done (`images/self-eval/`: questions, result, lecturer setup). The tool lives as a Claude artifact, not in Documents/USEA_Teaching; the pictures were taken from a local copy with sample answers. Its test entries were removed on 26 December 2026; it now has 5 questions, with totals from 5 to 25. The homework checker is still in planning.
 - [x] Permission from USEA to show USEA Verify publicly: not given; it is still in testing, so it is off the page
 - [x] Correct course name: "Computer for Administrator" (confirmed)
 - In Khmer, Vouchlang is called គ្រូបង្រៀន, not សាស្ត្រាចារ្យ
@@ -172,7 +183,7 @@ This site is public, and so is everything in its repository. Never add:
 
 Ask Vouchlang before making anything public.
 
-1. Create a public GitHub repository and add `index.html` at the top level, with `images/` if it is used.
+1. Create a public GitHub repository and add `index.html` at the top level, with the `css/`, `js/` and `images/` folders beside it.
 2. In the repository, open **Settings**, then **Pages**.
 3. Choose **Deploy from a branch**, then the `main` branch and the `/ (root)` folder.
 4. Save, wait a few minutes, then open the address GitHub shows.

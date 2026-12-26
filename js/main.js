@@ -1,0 +1,342 @@
+// Page behaviour: contact links, demo, scroll effects, screenshots, language switch.
+// Loaded after js/contact.js and js/i18n.js, which define contact, KM, UI, DEMO and km().
+
+{
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let L = 'en';
+  const num = (n) => (L === 'km' ? km(n) : String(n));
+  const arrow =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  UI.en.alt = $('photo').alt;
+
+  // Contact links
+  function renderLinks() {
+    const ul = $('links'),
+      u = UI[L];
+    ul.replaceChildren();
+    for (const [k, v] of Object.entries(contact))
+      if (v) {
+        const li = document.createElement('li'),
+          a = document.createElement('a');
+        const shown =
+          k === 'email'
+            ? v
+            : k === 'telegram'
+              ? '@' + v.replace(/\/+$/, '').split('/').pop()
+              : v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+        a.href = k === 'email' ? 'mailto:' + v : v;
+        if (k !== 'email') {
+          a.target = '_blank';
+          a.rel = 'noopener';
+        }
+        a.innerHTML =
+          '<span class="k"></span><span class="v" lang="en"></span>' +
+          arrow;
+        a.querySelector('.k').textContent = u[k];
+        a.querySelector('.v').textContent = shown;
+        li.append(a);
+        if (k === 'email' && navigator.clipboard) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'copy';
+          b.textContent = u.copy;
+          b.onclick = () =>
+            navigator.clipboard.writeText(v).then(
+              () => {
+                b.textContent = UI[L].copied;
+                setTimeout(() => (b.textContent = UI[L].copy), 1800);
+              },
+              () => {},
+            );
+          li.append(b);
+        }
+        ul.append(li);
+      }
+  }
+
+  // Self-evaluation demo
+  let qi = 0,
+    total = 0;
+  function show(focus) {
+    const d = DEMO[L],
+      done = qi === d.q.length;
+    $('dq').textContent = done ? d.total(total) : d.step(qi + 1);
+    $('dt').textContent = done
+      ? d.lv.find((l) => total >= l[0])[1]
+      : d.q[qi];
+    $('de').hidden = done;
+    $('dm').hidden = !done;
+    [...$('ds').children].forEach((s, k) =>
+      s.classList.toggle('on', done || k <= qi),
+    );
+    const bar = $('dm').firstElementChild;
+    bar.style.width = '0';
+    if (done)
+      requestAnimationFrame(() =>
+        requestAnimationFrame(
+          () => (bar.style.width = (total / 15) * 100 + '%'),
+        ),
+      );
+    $('dr').replaceChildren(
+      ...(done ? [d.again] : [1, 2, 3, 4, 5]).map((n) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = typeof n === 'number' ? num(n) : n;
+        b.onclick = () => {
+          if (done) {
+            qi = total = 0;
+          } else {
+            total += n;
+            qi++;
+          }
+          show(true);
+        };
+        return b;
+      }),
+    );
+    if (focus) {
+      $('dr').firstChild.focus({ preventScroll: true });
+      if (!reduce)
+        $('dt').animate(
+          [
+            { opacity: 0, transform: 'translateY(8px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 400, easing: 'cubic-bezier(.2,.7,.2,1)' },
+        );
+    }
+  }
+
+  // Count-up numbers
+  const counters = [...document.querySelectorAll('[data-count]')];
+  const hasIO = 'IntersectionObserver' in window;
+  counters.forEach((el) => {
+    el._v = hasIO && !reduce ? 0 : +el.dataset.count;
+    el.textContent = num(el._v);
+  });
+  function countUp(el) {
+    const end = +el.dataset.count,
+      t0 = performance.now(),
+      dur = 1400;
+    if (reduce) {
+      el._v = end;
+      el.textContent = num(end);
+      return;
+    }
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      el._v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      el.textContent = num(el._v);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // Reveal on scroll
+  const watched = document.querySelectorAll(
+    '.rv,.timeline,.flow,[data-count]',
+  );
+  if (hasIO) {
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('on');
+          if (e.target.dataset.count != null) countUp(e.target);
+          io.unobserve(e.target);
+        }),
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+    );
+    watched.forEach((el) => io.observe(el));
+  } else watched.forEach((el) => el.classList.add('on'));
+
+  // Top bar: progress, border, active link, mobile menu
+  const top = $('topbar'),
+    prog = $('progress'),
+    menuBtn = $('menuBtn');
+  const links = [...document.querySelectorAll('#menu a')];
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const h = root.scrollHeight - innerHeight;
+    prog.style.transform =
+      'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')';
+    top.classList.toggle('scrolled', scrollY > 8);
+  };
+  addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onScroll);
+      }
+    },
+    { passive: true },
+  );
+  onScroll();
+  if (hasIO) {
+    const nio = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (e.isIntersecting)
+            links.forEach((a) =>
+              a.classList.toggle('active', a.hash === '#' + e.target.id),
+            );
+        }),
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    links.forEach((a) => {
+      const s = document.querySelector(a.hash);
+      if (s) nio.observe(s);
+    });
+    nio.observe($('top')); // back at the hero: no link is marked
+  }
+  const setMenu = (open) => {
+    top.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open);
+    menuBtn.setAttribute('aria-label', UI[L][open ? 'close' : 'open']);
+  };
+  menuBtn.onclick = () => setMenu(!top.classList.contains('open'));
+  links.forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && top.classList.contains('open')) {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!top.contains(e.target)) setMenu(false);
+  });
+
+  // Pointer effects (mouse only, and not when reduced motion is on)
+  if (fine && !reduce) {
+    const hero = $('top'),
+      pf = $('portrait');
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      pf.style.setProperty(
+        '--mx',
+        ((e.clientX - r.left) / r.width - 0.5) * 2,
+      );
+      pf.style.setProperty(
+        '--my',
+        ((e.clientY - r.top) / r.height - 0.5) * 2,
+      );
+    });
+    hero.addEventListener('pointerleave', () => {
+      pf.style.setProperty('--mx', 0);
+      pf.style.setProperty('--my', 0);
+    });
+  }
+  if (fine)
+    document.querySelectorAll('.card').forEach((c) =>
+      c.addEventListener('pointermove', (e) => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--x', e.clientX - r.left + 'px');
+        c.style.setProperty('--y', e.clientY - r.top + 'px');
+      }),
+    );
+
+  // Helpdesk screenshots: tabs, autoplay while visible, larger view
+  const shotBox = $('hd'),
+    shotImgs = [...shotBox.querySelectorAll('.shot-view img')],
+    shotBtns = [...shotBox.querySelectorAll('.shot-tabs button')];
+  let si = 0,
+    shotTimer = null,
+    picked = false;
+  const showShot = (k) => {
+    si = k;
+    shotImgs.forEach((im, j) => im.classList.toggle('on', j === k));
+    shotBtns.forEach((b, j) => b.setAttribute('aria-pressed', j === k));
+  };
+  const stopShots = () => {
+    clearInterval(shotTimer);
+    shotTimer = null;
+    shotBox.classList.remove('playing');
+  };
+  const playShots = () => {
+    if (reduce || picked || shotTimer) return;
+    shotBox.classList.add('playing');
+    shotTimer = setInterval(() => showShot((si + 1) % shotImgs.length), 4000);
+  };
+  shotBtns.forEach((b, j) => (b.onclick = () => { picked = true; stopShots(); showShot(j); }));
+  if (hasIO)
+    new IntersectionObserver(([e]) => (e.isIntersecting ? playShots() : stopShots()), { threshold: 0.4 }).observe(shotBox);
+  const dlg = $('shotDlg');
+  let zoomFrom = null;
+  const openZoom = (im, cap, from) => {
+    if (!dlg.showModal) { window.open(im.src, '_blank', 'noopener'); return; }
+    $('shotBig').src = im.src;
+    $('shotBig').alt = im.alt;
+    $('shotCap').textContent = cap;
+    zoomFrom = from;
+    dlg.showModal();
+  };
+  $('shotOpen').onclick = () => {
+    picked = true;
+    stopShots();
+    openZoom(shotImgs[si], shotBtns[si].textContent, $('shotOpen'));
+  };
+  document.querySelectorAll('.thumb').forEach((b) => (b.onclick = () => openZoom(b.querySelector('img'), b.querySelector('span').textContent, b)));
+  $('shotClose').onclick = () => dlg.close();
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => (zoomFrom || $('shotOpen')).focus({ preventScroll: true }));
+  const altImgs = [...document.querySelectorAll('img[data-alt-km]')];
+  altImgs.forEach((im) => (im.dataset.altEn = im.alt));
+
+  // Language switch (English / Khmer). The choice is kept only in the address (?lang=km), never stored.
+  const nodes = [...document.querySelectorAll('[data-t]')];
+  const EN = new Map(nodes.map((n) => [n, n.innerHTML]));
+  const langBtns = [...document.querySelectorAll('.lang button')];
+  function setLang(l, byUser) {
+    L = l;
+    root.lang = l;
+    nodes.forEach((n) => {
+      const v = l === 'km' ? KM[n.dataset.t] : null;
+      n.innerHTML = v ?? EN.get(n);
+    });
+    document.title = UI[l].title;
+    $('photo').alt = UI[l].alt;
+    altImgs.forEach((im) => (im.alt = l === 'km' ? im.dataset.altKm : im.dataset.altEn));
+    $('shotOpen').setAttribute('aria-label', UI[l].zoom);
+    shotBox.querySelector('.shot-tabs').setAttribute('aria-label', UI[l].screens);
+    document
+      .querySelector('.lang')
+      .setAttribute('aria-label', UI[l].lang);
+    langBtns.forEach((b) =>
+      b.setAttribute('aria-pressed', b.dataset.lang === l),
+    );
+    counters.forEach((el) => (el.textContent = num(el._v)));
+    renderLinks();
+    show(false);
+    setMenu(top.classList.contains('open'));
+    if (byUser) {
+      try {
+        const u = new URL(location.href);
+        l === 'km'
+          ? u.searchParams.set('lang', 'km')
+          : u.searchParams.delete('lang');
+        history.replaceState(null, '', u);
+      } catch (e) {}
+      if (!reduce)
+        document.body.animate([{ opacity: 0.35 }, { opacity: 1 }], {
+          duration: 450,
+          easing: 'ease-out',
+        });
+    }
+  }
+  langBtns.forEach(
+    (b) =>
+      (b.onclick = () => {
+        if (b.dataset.lang !== L) setLang(b.dataset.lang, true);
+      }),
+  );
+  const asked = new URLSearchParams(location.search).get('lang');
+  const prefersKm = (navigator.languages || [navigator.language]).some(
+    (x) => /^km/i.test(x || ''),
+  );
+  setLang(asked === 'km' || (!asked && prefersKm) ? 'km' : 'en', false);
+}
