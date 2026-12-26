@@ -24,7 +24,7 @@ Vouchlang's pronouns are not given. On the page, write in the first person ("I t
 - Static site: plain HTML, CSS and JavaScript, split by job: markup in `index.html`, styles in `css/`, scripts in `js/`.
 - Scripts are ordinary `<script>` files, not modules, so the page still works when opened straight from the folder.
 - No database, backend, login, framework or build step.
-- No tracking, no cookies, and no visitor data saved or sent.
+- No tracking, no cookies, and no visitor data saved or sent. One exception, chosen by Vouchlang (December 2026): the light/dark choice is saved in the visitor's own browser (`localStorage`, key `nv-theme`) so it is remembered between visits. It is never sent anywhere.
 - The only outside resource is Google Fonts. Keep a fallback font for each.
 - Put images in an `images/` folder, compressed, each with alt text.
 - The page must open correctly by double-clicking `index.html`.
@@ -143,7 +143,7 @@ Do not add skill percentages or star ratings.
 - **Fonts:** Unbounded for headings, Onest for body text, **Siemreap for all Khmer text**
 - Large flat areas of colour, clear headings and plenty of space
 - Body text around 17px, and nothing below 13px
-- Follow the visitor's light or dark setting, with a button in the top bar to switch. The choice is kept only in the address (`?theme=dark`), never stored.
+- Follow the visitor's light or dark setting, with a button in the top bar to switch. The choice is remembered between visits in the visitor's own browser. A `?theme=dark` or `?theme=light` link still works.
 - Respect the reduced-motion setting
 - Avoid purple gradients, emoji icons, slogans and heavy animation
 

@@ -287,11 +287,12 @@
   const altImgs = [...document.querySelectorAll('img[data-alt-km]')];
   altImgs.forEach((im) => (im.dataset.altEn = im.alt));
 
-  // Theme switch (light / dark). Kept only in the address (?theme=dark), never stored.
-  // The head script in index.html sets the first theme before the page is drawn.
+  // Theme switch (light / dark). The choice is saved in the visitor's own browser
+  // (localStorage 'nv-theme') and never sent anywhere. The head script in
+  // index.html reads it and sets the first theme before the page is drawn.
   const themeBtn = $('themeBtn');
   const themeMetas = [...document.querySelectorAll('meta[name="theme-color"]')];
-  let themeChosen = /^(dark|light)$/.test(new URLSearchParams(location.search).get('theme') || '');
+  let themeChosen = 'themeChosen' in root.dataset;
   function paintTheme(t) {
     root.dataset.theme = t;
     themeMetas.forEach((m) => (m.content = t === 'dark' ? '#02343F' : '#F0EDCC'));
@@ -301,9 +302,15 @@
     const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
     themeChosen = true;
     try {
+      localStorage.setItem('nv-theme', t);
+    } catch (e) {}
+    // An old ?theme= link would override the saved choice on the next visit.
+    try {
       const u = new URL(location.href);
-      u.searchParams.set('theme', t);
-      history.replaceState(null, '', u);
+      if (u.searchParams.has('theme')) {
+        u.searchParams.delete('theme');
+        history.replaceState(null, '', u);
+      }
     } catch (e) {}
     if (reduce || !document.startViewTransition) return paintTheme(t);
     // The new colours grow out of the button as a circle.

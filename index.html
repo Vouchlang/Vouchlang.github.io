@@ -32,11 +32,16 @@
     />
     <script>
       document.documentElement.classList.add('js');
-      // Theme: ?theme=dark or ?theme=light, otherwise the device setting. Never stored.
+      // Theme, before the page is drawn: a ?theme= link, else the visitor's saved
+      // choice (kept only in their own browser), else the device setting.
       (function (r) {
-        var t = new URLSearchParams(location.search).get('theme');
-        if (t !== 'dark' && t !== 'light')
+        var ok = /^(dark|light)$/, t = new URLSearchParams(location.search).get('theme');
+        if (!ok.test(t || '')) {
+          try { t = localStorage.getItem('nv-theme'); } catch (e) { t = null; }
+        }
+        if (!ok.test(t || ''))
           t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        else r.dataset.themeChosen = '';
         r.dataset.theme = t;
       })(document.documentElement);
     </script>
