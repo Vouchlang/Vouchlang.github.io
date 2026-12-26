@@ -1068,10 +1068,10 @@
         }
       }
 
-      /* Helpdesk window */
-      .win {
+      /* Helpdesk screenshots */
+      .shots {
         width: 100%;
-        max-width: 440px;
+        max-width: 580px;
         border: 1px solid var(--line);
         border-radius: 16px;
         background: var(--surface);
@@ -1082,10 +1082,10 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        padding: 12px 14px;
+        padding: 10px 14px;
         border-bottom: 1px solid var(--line);
-        font-size: 14px;
-        font-weight: 600;
+        font-size: 13px;
+        color: var(--soft);
       }
       .win-bar i {
         width: 9px;
@@ -1096,41 +1096,128 @@
       .win-bar span {
         margin-left: 8px;
       }
-      .win ul {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        padding: 12px;
+      .shot-view {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        padding: 0;
+        border: 0;
+        background: var(--bg);
+        cursor: zoom-in;
+        overflow: hidden;
       }
-      .win li {
-        padding: 10px 12px;
+      .shot-view img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top left;
+        opacity: 0;
+        transform: scale(1.03);
+        transition:
+          opacity 0.6s var(--ease),
+          transform 1.4s var(--ease);
+      }
+      .shot-view img.on {
+        opacity: 1;
+        transform: none;
+      }
+      .shot-view:hover img.on {
+        transform: scale(1.015);
+      }
+      .shot-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 10px;
+        border-top: 1px solid var(--line);
+      }
+      .shot-tabs button {
+        position: relative;
+        flex: 1 1 0;
+        min-height: 40px;
+        padding: 0 6px;
+        overflow: hidden;
         border: 1px solid var(--line);
         border-radius: 10px;
         background: var(--bg);
-        font-size: 14px;
-        line-height: 1.3;
+        color: var(--soft);
+        font: 600 13px Onest, Siemreap, sans-serif;
+        cursor: pointer;
         transition:
-          background 0.45s,
-          color 0.45s,
-          border-color 0.45s;
+          background 0.3s,
+          color 0.3s,
+          border-color 0.3s;
       }
-      .win li.on {
+      @media (max-width: 520px) {
+        .shot-tabs {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .shot-tabs button:hover {
+        border-color: var(--accent);
+        color: var(--ink);
+      }
+      .shot-tabs button[aria-pressed='true'] {
         background: var(--accent);
         border-color: var(--accent);
         color: var(--on-accent);
       }
-      .roles {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding: 0 12px 14px;
+      .shots.playing .shot-tabs button[aria-pressed='true']::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 3px;
+        background: var(--on-accent);
+        opacity: 0.55;
+        animation: fill 4s linear both;
       }
-      .roles span {
-        padding: 3px 10px;
+      @keyframes fill {
+        from { width: 0; }
+        to { width: 100%; }
+      }
+      .lightbox {
+        width: min(1200px, 94vw);
+        max-width: none;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface);
+        color: var(--ink);
+        overflow: hidden;
+      }
+      .lightbox::backdrop {
+        background: rgb(2 52 63 / 0.78);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+      }
+      .lightbox img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .lightbox-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 10px 10px 18px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .lightbox-bar button {
+        min-height: 44px;
+        padding: 0 18px;
+        border: 1px solid var(--line);
         border-radius: 999px;
-        background: var(--tint);
-        font-size: 13px;
-        color: var(--soft);
+        background: var(--bg);
+        color: var(--ink);
+        font: 600 14px Onest, Siemreap, sans-serif;
+        cursor: pointer;
       }
 
       /* Self-evaluation demo */
@@ -1910,7 +1997,9 @@
             <p class="eyebrow" data-t="pj.eye"><b>02</b> Projects</p>
             <h2 data-t="pj.h">Software for problems I see on campus</h2>
             <p class="note" data-t="pj.note">
-              The pictures below are illustrations, not screenshots.
+              The Helpdesk pictures are real screenshots with sample data. The
+              self-evaluation card is a working demo, and the homework steps
+              are an illustration.
             </p>
           </div>
 
@@ -1953,23 +2042,29 @@
                 </ul>
               </div>
               <div class="art">
-                <div class="win" id="hd">
-                  <div class="win-bar">
-                    <i></i><i></i><i></i
-                    ><span data-t="hd.title">Helpdesk and assets</span>
+                <div class="shots" id="hd">
+                  <div class="win-bar" aria-hidden="true">
+                    <i></i><i></i><i></i><span lang="en">USEA Helpdesk · sample data</span>
                   </div>
-                  <ul>
-                    <li class="on" data-t="hd.s1">Admin Dashboard</li>
-                    <li data-t="hd.s2">Asset List</li>
-                    <li data-t="hd.s3">Asset Detail</li>
-                    <li data-t="hd.s4">Add/Edit Asset</li>
-                    <li data-t="hd.s5">Asset Assignment</li>
-                    <li data-t="hd.s6">Asset History</li>
-                    <li data-t="hd.s7">Reports</li>
-                    <li data-t="hd.s8">Repair Request Management</li>
-                  </ul>
-                  <div class="roles" lang="en">
-                    <span>Admin</span><span>Staff</span><span>Technician</span>
+                  <button class="shot-view" id="shotOpen" type="button" aria-label="Open a larger view">
+                    <img class="on" src="images/helpdesk/login.webp" width="1200" height="750" decoding="async"
+                      alt="Helpdesk sign-in screen with the University of South-East Asia name and the system’s three main features"
+                      data-alt-km="ផ្ទាំងចូលប្រព័ន្ធជំនួយបច្ចេកទេស ដែលមានឈ្មោះសាកលវិទ្យាល័យ និងមុខងារសំខាន់ៗទាំងបី" />
+                    <img src="images/helpdesk/dashboard.webp" width="1200" height="750" loading="lazy" decoding="async"
+                      alt="Admin dashboard with summaries of request status, priority and repair speed, using sample data"
+                      data-alt-km="ផ្ទាំងគ្រប់គ្រងរបស់អ្នកគ្រប់គ្រង បង្ហាញស្ថានភាពសំណើ អាទិភាព និងល្បឿនជួសជុល ដោយប្រើទិន្នន័យគំរូ" />
+                    <img src="images/helpdesk/assets.webp" width="1200" height="750" loading="lazy" decoding="async"
+                      alt="Asset Management screen with totals by status and a bar chart of assets by type, using sample data"
+                      data-alt-km="ផ្ទាំងគ្រប់គ្រងទ្រព្យសម្បត្តិ បង្ហាញចំនួនតាមស្ថានភាព និងក្រាហ្វតាមប្រភេទ ដោយប្រើទិន្នន័យគំរូ" />
+                    <img src="images/helpdesk/repairs.webp" width="1200" height="750" loading="lazy" decoding="async"
+                      alt="Repair Requests list with priority and overdue labels, using sample data"
+                      data-alt-km="បញ្ជីសំណើជួសជុល ដែលមានស្លាកអាទិភាព និងហួសកំណត់ ដោយប្រើទិន្នន័យគំរូ" />
+                  </button>
+                  <div class="shot-tabs" role="group" aria-label="Screens">
+                    <button type="button" aria-pressed="true" data-t="hd.t1">Login</button>
+                    <button type="button" aria-pressed="false" data-t="hd.t2">Dashboard</button>
+                    <button type="button" aria-pressed="false" data-t="hd.t3">Assets</button>
+                    <button type="button" aria-pressed="false" data-t="hd.t4">Repairs</button>
                   </div>
                 </div>
               </div>
@@ -2246,6 +2341,14 @@
       </div>
     </footer>
 
+    <dialog class="lightbox" id="shotDlg" aria-labelledby="shotCap">
+      <img id="shotBig" alt="" width="1200" height="750" />
+      <div class="lightbox-bar">
+        <span id="shotCap"></span>
+        <button type="button" id="shotClose" data-t="hd.close">Close</button>
+      </div>
+    </dialog>
+
     <script>
       {
         // CONTACT DETAILS: fill in the ones you want public. Empty ones stay hidden.
@@ -2295,7 +2398,7 @@
           'edu.hsn': 'វិទ្យាល័យ ១០ មករា ១៩៧៩',
           'pj.eye': '<b>០២</b> គម្រោង',
           'pj.h': 'កម្មវិធីសម្រាប់បញ្ហាដែលខ្ញុំឃើញនៅសាកលវិទ្យាល័យ',
-          'pj.note': 'រូបភាពខាងក្រោមជារូបគំនូរពន្យល់ មិនមែនជារូបថតអេក្រង់ទេ។',
+          'pj.note': 'រូបភាពប្រព័ន្ធជំនួយបច្ចេកទេស ជារូបថតអេក្រង់ពិត ដែលប្រើទិន្នន័យគំរូ។ ឧបករណ៍វាយតម្លៃខ្លួនឯង ជាគំរូដែលអាចសាកល្បងបាន ហើយជំហានកិច្ចការផ្ទះ ជារូបគំនូរពន្យល់។',
           'pj.i1': '០១ / ០៣',
           'pj.i2': '០២ / ០៣',
           'pj.i3': '០៣ / ០៣',
@@ -2306,15 +2409,11 @@
           'hd.n1': 'តារាងទិន្នន័យ',
           'hd.n2': 'អេក្រង់ដែលបានរចនា',
           'hd.n3': 'តួនាទីអ្នកប្រើប្រាស់',
-          'hd.title': 'ជំនួយបច្ចេកទេស និងទ្រព្យសម្បត្តិ',
-          'hd.s1': 'ផ្ទាំងគ្រប់គ្រង',
-          'hd.s2': 'បញ្ជីទ្រព្យសម្បត្តិ',
-          'hd.s3': 'ព័ត៌មានលម្អិតទ្រព្យសម្បត្តិ',
-          'hd.s4': 'បន្ថែម/កែប្រែទ្រព្យសម្បត្តិ',
-          'hd.s5': 'ការប្រគល់ទ្រព្យសម្បត្តិ',
-          'hd.s6': 'ប្រវត្តិទ្រព្យសម្បត្តិ',
-          'hd.s7': 'របាយការណ៍',
-          'hd.s8': 'ការគ្រប់គ្រងសំណើជួសជុល',
+          'hd.t1': 'ចូលប្រព័ន្ធ',
+          'hd.t2': 'ផ្ទាំងគ្រប់គ្រង',
+          'hd.t3': 'ទ្រព្យសម្បត្តិ',
+          'hd.t4': 'សំណើជួសជុល',
+          'hd.close': 'បិទ',
           'se.when': 'ខែវិច្ឆិកា ២០២៦',
           'se.h': 'ឧបករណ៍វាយតម្លៃខ្លួនឯងសម្រាប់និស្សិត',
           'se.p':
@@ -2385,6 +2484,8 @@
             alt: '',
             lang: 'Language',
             open: 'Open menu',
+            zoom: 'Open a larger view',
+            screens: 'Screens',
             close: 'Close menu',
             copy: 'Copy',
             copied: 'Copied',
@@ -2399,6 +2500,8 @@
             alt: 'រូបថតរបស់ ណារុំ វួចឡាង ពាក់អាវពណ៌ខៀវខ្ចី និងក្រវ៉ាត់ពណ៌ខៀវចាស់',
             lang: 'ភាសា',
             open: 'បើកម៉ឺនុយ',
+            zoom: 'បើកមើលរូបធំ',
+            screens: 'ផ្ទាំង',
             close: 'បិទម៉ឺនុយ',
             copy: 'ចម្លង',
             copied: 'បានចម្លង',
@@ -2682,24 +2785,46 @@
             }),
           );
 
-        // Helpdesk screens light up one by one while visible
-        if (!reduce && hasIO) {
-          const items = [...document.querySelectorAll('#hd li')];
-          let i = 0,
-            timer;
-          new IntersectionObserver(
-            ([e]) => {
-              clearInterval(timer);
-              if (e.isIntersecting)
-                timer = setInterval(() => {
-                  items[i].classList.remove('on');
-                  i = (i + 1) % items.length;
-                  items[i].classList.add('on');
-                }, 1500);
-            },
-            { threshold: 0.4 },
-          ).observe($('hd'));
-        }
+        // Helpdesk screenshots: tabs, autoplay while visible, larger view
+        const shotBox = $('hd'),
+          shotImgs = [...shotBox.querySelectorAll('.shot-view img')],
+          shotBtns = [...shotBox.querySelectorAll('.shot-tabs button')];
+        let si = 0,
+          shotTimer = null,
+          picked = false;
+        const showShot = (k) => {
+          si = k;
+          shotImgs.forEach((im, j) => im.classList.toggle('on', j === k));
+          shotBtns.forEach((b, j) => b.setAttribute('aria-pressed', j === k));
+        };
+        const stopShots = () => {
+          clearInterval(shotTimer);
+          shotTimer = null;
+          shotBox.classList.remove('playing');
+        };
+        const playShots = () => {
+          if (reduce || picked || shotTimer) return;
+          shotBox.classList.add('playing');
+          shotTimer = setInterval(() => showShot((si + 1) % shotImgs.length), 4000);
+        };
+        shotBtns.forEach((b, j) => (b.onclick = () => { picked = true; stopShots(); showShot(j); }));
+        if (hasIO)
+          new IntersectionObserver(([e]) => (e.isIntersecting ? playShots() : stopShots()), { threshold: 0.4 }).observe(shotBox);
+        const dlg = $('shotDlg');
+        $('shotOpen').onclick = () => {
+          const im = shotImgs[si];
+          if (!dlg.showModal) { window.open(im.src, '_blank', 'noopener'); return; }
+          picked = true;
+          stopShots();
+          $('shotBig').src = im.src;
+          $('shotBig').alt = im.alt;
+          $('shotCap').textContent = shotBtns[si].textContent;
+          dlg.showModal();
+        };
+        $('shotClose').onclick = () => dlg.close();
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+        dlg.addEventListener('close', () => $('shotOpen').focus({ preventScroll: true }));
+        shotImgs.forEach((im) => (im.dataset.altEn = im.alt));
 
         // Language switch (English / Khmer). The choice is kept only in the address (?lang=km), never stored.
         const nodes = [...document.querySelectorAll('[data-t]')];
@@ -2714,6 +2839,9 @@
           });
           document.title = UI[l].title;
           $('photo').alt = UI[l].alt;
+          shotImgs.forEach((im) => (im.alt = l === 'km' ? im.dataset.altKm : im.dataset.altEn));
+          $('shotOpen').setAttribute('aria-label', UI[l].zoom);
+          shotBox.querySelector('.shot-tabs').setAttribute('aria-label', UI[l].screens);
           document
             .querySelector('.lang')
             .setAttribute('aria-label', UI[l].lang);

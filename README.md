@@ -141,7 +141,7 @@ Ask Vouchlang for these. Until they are given, leave them off the page. Do not s
 - [x] Public contact links: email, Telegram and GitHub are in. Facebook is skipped for now (Vouchlang's choice). No LinkedIn.
 - [x] Profile photo: cropped to `images/narom-vouchlang.jpg` (ID badge and the second person at the left edge cut out). Keep the original `my_pf.jpg` out of the public repository.
 - [x] Degrees and past work experience: education (high school 2018; Bachelor of Science in IT 2022 at USEA; Master of Science in IT at USEA now). Work: now Head of Mobile App Development and Lecturer at USEA; before, Graphic Designer at Cafe 101 (no dates given)
-- [ ] Project screenshots that are safe to show: none yet; the projects' code or demo links are needed to take them
+- [ ] Project screenshots that are safe to show: Helpdesk done (`images/helpdesk/`: login, dashboard, assets, repairs). They were taken from a throwaway copy filled with the project's sample data, with every person renamed to "Staff Member 1", "Technician 1" and so on. The self-evaluation tool's code was not found. The homework checker is still in planning.
 - [x] Permission from USEA to show USEA Verify publicly: not given; it is still in testing, so it is off the page
 - [x] Correct course name: "Computer for Administrator" (confirmed)
 - In Khmer, Vouchlang is called គ្រូបង្រៀន, not សាស្ត្រាចារ្យ
