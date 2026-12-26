@@ -1,0 +1,188 @@
+# Vouchlang: personal portfolio website
+
+A public, one-page portfolio for Vouchlang, an IT lecturer, software developer and student at the University of South-East Asia (USEA), Cambodia.
+
+This README is the brief for the coding agent. Read all of it before changing anything.
+
+## Start here
+
+1. If `index.html` is in this folder, it is the finished first version. **Improve it; do not rebuild it.**
+2. If `index.html` is missing, build it from this README.
+3. Ask Vouchlang for the items under [Information still needed](#information-still-needed). Do not guess them.
+4. Work through the [Tasks](#tasks) in order and show the result after each one.
+
+## Goal
+
+- Show visitors who Vouchlang is, what he or she teaches, and what he or she builds.
+- Feel simple, modern and young, without looking childish.
+- Work well on phones first, then on laptops.
+
+Vouchlang's pronouns are not given. On the page, write in the first person ("I teach", "I build").
+
+## Technical rules
+
+- Static site: HTML, CSS and a little plain JavaScript in one `index.html`.
+- No database, backend, login, framework or build step.
+- No tracking, no cookies, and no visitor data saved or sent.
+- The only outside resource is Google Fonts. Keep a fallback font for each.
+- Put images in an `images/` folder, compressed, each with alt text.
+- The page must open correctly by double-clicking `index.html`.
+
+```text
+portfolio/
+├── index.html
+├── README.md
+└── images/        (only when real photos or screenshots are added)
+```
+
+## Page content
+
+Use only the facts below. Never invent degrees, awards, employers, numbers, testimonials or links.
+
+### 1. Hero
+
+- Greeting: សួស្តី
+- Title: I'm Vouchlang
+- Text: I teach IT at the University of South-East Asia in Cambodia, and I build software for problems I see on campus.
+- Buttons: See my projects, Get in touch
+- Picture: a desk with a laptop, phone and books, in front of rice fields and sugar palms
+
+### 2. About
+
+- Works in the Faculty of Science and Technology at USEA
+- Teaches web, mobile and office computing
+- Also a student in the Information Technology program
+- Designs tools that make marking, checking documents and following student progress easier
+
+### 3. Projects
+
+| Project | Status | Technology |
+|---|---|---|
+| IT Helpdesk and Asset Management System | Since June 2026, now being built | Laravel, MySQL, Figma |
+| USEA Verify | August to October 2026, working demo | PHP, MySQL |
+| Student self-evaluation tool | November 2026 | Web app |
+| Homework auto-check system | December 2026, in planning | Python, MySQL |
+
+**IT Helpdesk and Asset Management System**
+Manages IT equipment and repair requests in one place.
+- 3 user roles: Admin, Staff, Technician
+- 16 database tables
+- 8 screens designed: Admin Dashboard, Asset List, Asset Detail, Add/Edit Asset, Asset Assignment, Asset History, Reports, Repair Request Management
+- Planned before coding: requirements, use cases, data flow diagrams, ERD, interface design, and a testing chapter in Khmer
+
+**USEA Verify**
+Puts a QR code on university documents so that people can check they are real. Authorised staff create the records. A wrong document can be revoked and issued again. Always call it a "working demo", because it is not an official university service.
+
+**Student self-evaluation tool**
+Students rate themselves one question at a time, then see their total and what it means. Lecturers set the questions, scales and score ranges. Made for another teacher to use with his own students. The page has a small three-question demo that saves nothing.
+
+**Homework auto-check system**
+Lecturers create classes and tasks, each with an instruction and a rubric, then import all student files and check them together. It must allow for students writing in their own words, and run without paid AI services. Always show it as "in planning" until Vouchlang says otherwise.
+
+### 4. Teaching
+
+| Course | Details | Topics |
+|---|---|---|
+| Hybrid App Development | Year 4 | Flutter, Dart, layouts, widgets, state management, publishing |
+| Web App Development I | ICTB2007, 3 credits | HTML, CSS, Tailwind, SEO basics |
+| Computer for Administrator | FDY1005, 3 credits | Office computing, including Word and Excel |
+
+- Prepares lessons in Khmer
+- Prefers active and group learning to lectures alone
+- Wrote a Hybrid App Development (Flutter) book in Khmer, and a textbook for Web App Development I
+- Tracks how well classes reach their course learning outcomes
+
+### 5. Research and quality
+
+- Surveys and interviews with IT graduates and employers, on careers and missing skills
+- Focus groups with IT lecturers, on teaching, assessment and resources
+- Training sessions on internal quality assurance
+
+### 6. Skills
+
+- **Mobile:** Flutter, Dart
+- **Web:** HTML, CSS, Tailwind, PHP
+- **Data:** MySQL, database design
+- **Design and analysis:** Figma, use cases, data flow and ER diagrams
+- **Learning now:** Laravel
+
+Do not add skill percentages or star ratings.
+
+### 7. Contact
+
+- Faculty of Science and Technology, University of South-East Asia (USEA), Cambodia
+- Contact links are set in the `contact` object in the script at the bottom of `index.html`. Empty ones stay hidden.
+
+## Design
+
+| Use | Light | Dark |
+|---|---|---|
+| Background | `#ffffff` | `#10122b` |
+| Text | `#17182b` | `#f4f3ff` |
+| Hero | `#ffc933` marigold | `#1d2468` night blue |
+| Teaching section | `#2340e8` cobalt | `#2b43cf` |
+| Contact section | `#ff6a4d` coral | `#ff6a4d` |
+| Skills section | `#eef0ff` | `#1a1d42` |
+
+- **Fonts:** Unbounded for headings, Onest for body text, **Siemreap for all Khmer text**
+- Large flat areas of colour, clear headings and plenty of space
+- Body text around 17px, and nothing below 13px
+- Follow the visitor's light or dark setting
+- Respect the reduced-motion setting
+- Avoid purple gradients, emoji icons, slogans and heavy animation
+
+**Update, December 2026:** Vouchlang prefers a minimal design with some interactive animation, using only two colours: deep teal `#02343F` and cream `#F0EDCC` (light mode: cream background, teal text; dark mode: the reverse). Softer tones are mixes of those two. This replaces the colour table above. Animations must stay subtle and switch off with the reduced-motion setting.
+
+## Information still needed
+
+Ask Vouchlang for these. Until they are given, leave them off the page. Do not show empty placeholders.
+
+- [x] Full name, in English and Khmer: Narom Vouchlang, ណារុំ វួចឡាង
+- [x] Public contact links: email, Telegram and GitHub are in. Facebook is skipped for now (Vouchlang's choice). No LinkedIn.
+- [x] Profile photo: cropped to `images/narom-vouchlang.jpg` (ID badge and the second person at the left edge cut out). Keep the original `my_pf.jpg` out of the public repository.
+- [x] Degrees and past work experience: education (high school 2018; Bachelor of Science in IT 2022 at USEA; Master of Science in IT at USEA now). Work: now Head of Mobile App Development and Lecturer at USEA; before, Graphic Designer at Cafe 101 (no dates given)
+- [ ] Project screenshots that are safe to show: none yet; the projects' code or demo links are needed to take them
+- [x] Permission from USEA to show USEA Verify publicly: not given; it is still in testing, so it is off the page
+- [x] Correct course name: "Computer for Administrator" (confirmed)
+- In Khmer, Vouchlang is called គ្រូបង្រៀន, not សាស្ត្រាចារ្យ
+- [ ] Vouchlang to check every Khmer string (the `KM` object in the script). Vouchlang chose to publish the Khmer version before this check (December 2026).
+
+## Privacy
+
+This site is public, and so is everything in its repository. Never add:
+
+- Student names, marks, classes or submitted work
+- Exam or quiz questions and answers
+- Passwords, keys, database names, server addresses or file paths
+- Screenshots containing real people's data
+- Phone numbers or home addresses, unless Vouchlang asks for them to be public
+
+## Tasks
+
+1. Open the page and check it at 360px, 768px and 1280px wide, in light and dark mode.
+2. Add the contact details and full name.
+3. Add the profile photo, education and experience, if given.
+4. Replace project illustrations with real screenshots, if given. Then remove or update the line "The pictures below are illustrations, not screenshots."
+5. If Vouchlang wants it, add a Khmer version with an English/Khmer switch. Have Vouchlang check the Khmer before it goes live.
+6. Put the site online.
+
+## Putting it online with GitHub Pages
+
+Ask Vouchlang before making anything public.
+
+1. Create a public GitHub repository and add `index.html` at the top level, with `images/` if it is used.
+2. In the repository, open **Settings**, then **Pages**.
+3. Choose **Deploy from a branch**, then the `main` branch and the `/ (root)` folder.
+4. Save, wait a few minutes, then open the address GitHub shows.
+
+If this README should not be public, leave it out of the repository.
+
+## Finished when
+
+- [ ] Every fact on the page matches this README or came from Vouchlang
+- [ ] No sideways scrolling at 360px wide
+- [ ] All links and buttons work, including by keyboard
+- [ ] Khmer text displays correctly in Siemreap
+- [ ] No errors in the browser console
+- [ ] Nothing from the Privacy list is on the page or in the repository
+- [ ] Vouchlang has approved the final version
