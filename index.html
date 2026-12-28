@@ -16,12 +16,12 @@
     />
     <meta
       name="theme-color"
-      content="#F0EDCC"
+      content="#FDF1E2"
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#02343F"
+      content="#0B1424"
       media="(prefers-color-scheme: dark)"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,11 +43,17 @@
           t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         else r.dataset.themeChosen = '';
         r.dataset.theme = t;
+        // The 3D scene (js/scene.js) needs WebGL; without it the flat design shows.
+        if (window.WebGLRenderingContext && window.ResizeObserver) r.classList.add('has-scene');
       })(document.documentElement);
     </script>
     <link rel="stylesheet" href="css/style.css" />
+    <script defer src="js/vendor/three.min.js"></script>
+    <script defer src="js/scene.js"></script>
   </head>
   <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="veil" aria-hidden="true"></div>
     <a class="skip" href="#about" data-t="skip">Skip to content</a>
 
     <header class="top" id="topbar">
@@ -123,12 +129,12 @@
           </p>
           <div class="cta" style="--i: 4">
             <a class="btn" href="#projects"
-              ><span data-t="hero.b1">See my projects</span
+              ><span class="sl"><span data-t="hero.b1">See my projects</span></span
               ><svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" /></svg
             ></a>
-            <a class="btn ghost" href="#contact" data-t="hero.b2"
-              >Get in touch</a
+            <a class="btn ghost" href="#contact"
+              ><span class="sl"><span data-t="hero.b2">Get in touch</span></span></a
             >
           </div>
           <p class="status" style="--i: 5">
@@ -139,25 +145,6 @@
             >
           </p>
         </div>
-        <figure class="portrait" id="portrait">
-          <div class="frame">
-            <img
-              src="images/narom-vouchlang.jpg"
-              width="800"
-              height="1000"
-              alt="Portrait of Narom Vouchlang, smiling, in a light blue shirt and dark tie"
-              id="photo"
-            />
-          </div>
-          <span class="chip c1"
-            ><span class="dot" aria-hidden="true"></span
-            ><span data-t="chip.lect">IT lecturer at USEA</span></span
-          >
-          <span class="chip c2" lang="en">Flutter · Laravel · MySQL</span>
-          <span class="chip c3" lang="en"
-            ><code><em>teach</em>(); <em>build</em>();</code></span
-          >
-        </figure>
       </div>
       <svg
         class="horizon"
@@ -263,7 +250,23 @@
               make them easier.
             </p>
           </div>
-          <div class="rv" style="--d: 2">
+        <figure class="portrait rv" id="portrait">
+          <div class="frame">
+            <img
+              src="images/narom-vouchlang.jpg"
+              width="800"
+              height="1000"
+              alt="Portrait of Narom Vouchlang, smiling, in a light blue shirt and dark tie"
+              id="photo"
+            />
+          </div>
+          <figcaption class="plate">
+            <b data-t="chip.lect">IT lecturer at USEA</b>
+            <span lang="en">Flutter · Laravel · MySQL</span>
+            <code lang="en" aria-hidden="true">teach(); build();</code>
+          </figcaption>
+        </figure>
+          <div class="rv">
             <h3 class="edu-h" data-t="exp.h">Experience</h3>
             <ol class="timeline">
               <li class="now" style="--d: 0">
@@ -279,6 +282,8 @@
                 <p lang="en">Cafe 101</p>
               </li>
             </ol>
+          </div>
+          <div class="rv" style="--d: 1">
             <h3 class="edu-h" data-t="edu.h">Education</h3>
             <ol class="timeline">
               <li class="now" style="--d: 0">
@@ -305,7 +310,7 @@
         </div>
       </section>
 
-      <section class="sec" id="projects" style="padding-top: 0">
+      <section class="sec" id="projects">
         <div class="wrap">
           <div class="rv">
             <p class="eyebrow" data-t="pj.eye"><b>02</b> Projects</p>
@@ -696,7 +701,7 @@
         </div>
       </section>
 
-      <section class="sec" id="skills" style="padding-top: 0">
+      <section class="sec" id="skills">
         <div class="wrap">
           <div class="rv">
             <p class="eyebrow" data-t="sk.eye"><b>05</b> Skills</p>
@@ -778,5 +783,6 @@
     <script src="js/contact.js"></script>
     <script src="js/i18n.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/effects.js"></script>
   </body>
 </html>

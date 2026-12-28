@@ -38,7 +38,11 @@ portfolio/
 ├── js/
 │   ├── contact.js    contact links (edit this to add or hide one)
 │   ├── i18n.js       Khmer text and the labels used in both languages
-│   └── main.js       behaviour: language switch, demo, scroll effects, screenshots
+│   ├── main.js       behaviour: language switch, demo, scroll effects, screenshots
+│   ├── scene.js      the 3D landscape behind the page
+│   ├── effects.js    menu dock (from ThreeUI)
+│   └── vendor/
+│       └── three.min.js   Three.js r149, MIT licence, kept here so nothing loads from a CDN
 └── images/
     ├── favicon.svg
     ├── narom-vouchlang.jpg
@@ -56,7 +60,7 @@ Use only the facts below. Never invent degrees, awards, employers, numbers, test
 - Title: I'm Vouchlang
 - Text: I teach IT at the University of South-East Asia in Cambodia, and I build software for problems I see on campus.
 - Buttons: See my projects, Get in touch
-- Picture: a desk with a laptop, phone and books, in front of rice fields and sugar palms
+- Picture: the 3D scene (see Design). The profile photo is in the About section.
 
 ### 2. About
 
@@ -149,6 +153,27 @@ Do not add skill percentages or star ratings.
 - Avoid purple gradients, emoji icons, slogans and heavy animation
 
 **Update, December 2026:** Vouchlang prefers a minimal design with some interactive animation, using only two colours: deep teal `#02343F` and cream `#F0EDCC` (light mode: cream background, teal text; dark mode: the reverse). Softer tones are mixes of those two. This replaces the colour table above. Animations must stay subtle and switch off with the reduced-motion setting.
+
+**Update, 28 December 2026:** Vouchlang asked for the concept of ThreeUI's "Kage" landing page (threeui.com): one live 3D scene behind the whole page, with a camera that travels through it as the visitor scrolls. This replaces the "heavy animation" rule and the flat road above.
+
+- The scene is Cambodian, not Japanese: a country road past rice fields and sugar palms to an Angkor-style temple, a tuk-tuk to follow, and a large "សួស្តី" standing in the field. Dark theme is night with a moon and lamps; light theme is day.
+- It is all drawn in `js/scene.js` from simple shapes. No model files or pictures. Colours are in `PALETTE`. Camera stops, one per section, are in `STOPS`.
+- `js/vendor/three.min.js` (Three.js) is the only library. It is a local file, so the page still opens by double-clicking.
+- `#veil` lays the page colour over the scene where there is text, and clears in the gaps between sections. Keep text easy to read in both themes when changing it.
+- Slow devices get fewer pixels, then no idle movement. With reduced motion the scene is one still picture. Without WebGL the earlier flat design shows (palms, road and marquee).
+- The menu dock and sliding button labels are adapted from ThreeUI Community (MIT). Keep the licence notice in `js/effects.js`.
+
+**Colours, 28 December 2026:** the two-colour teal and cream palette did not suit the 3D scene, so Vouchlang asked for better colours. This replaces both colour rules above.
+
+| Use | Light (sunrise) | Dark (moonlit night) |
+|---|---|---|
+| Background | `#fdf1e2` | `#0b1424` |
+| Cards | `#fffaf3` | `#131f33` |
+| Text | `#1b2440` | `#f8eedc` |
+| Highlight (buttons, markers) | `#b5400f` saffron | `#f7b545` lamplight |
+| Picture panels | `#1b2440` | `#22345a` |
+
+Page colours are at the top of `css/style.css`; scene colours (sandstone, rice, red-earth road, moon) are `PALETTE` in `js/scene.js`. Change the two together.
 
 ## Information still needed
 

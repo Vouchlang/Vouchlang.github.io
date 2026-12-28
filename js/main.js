@@ -213,7 +213,7 @@
 
   // Pointer effects (mouse only, and not when reduced motion is on)
   if (fine && !reduce) {
-    const hero = $('top'),
+    const hero = $('about'),
       pf = $('portrait');
     hero.addEventListener('pointermove', (e) => {
       const r = hero.getBoundingClientRect();
@@ -330,7 +330,10 @@
     if (!a || b.y === a.y) return b.l;
     return a.l + ((y - a.y) / (b.y - a.y)) * (b.l - a.l);
   }
+  // The 3D scene (js/scene.js) has its own road; this flat one is the stand-in.
+  const flatRoad = () => !root.classList.contains('has-scene');
   function buildRoad() {
+    if (!flatRoad()) return;
     const W = roadMain.clientWidth;
     roadH = roadMain.offsetHeight;
     if (!W || !roadH) return;
@@ -434,7 +437,7 @@
   addEventListener(
     'scroll',
     () => {
-      if (!roadTable.length || reduce) return;
+      if (!roadTable.length || reduce || !flatRoad()) return;
       roadGoal = goalLen();
       if (!roadAnim) roadAnim = requestAnimationFrame(stepRoad);
     },
@@ -465,7 +468,7 @@
   let themeChosen = 'themeChosen' in root.dataset;
   function paintTheme(t) {
     root.dataset.theme = t;
-    themeMetas.forEach((m) => (m.content = t === 'dark' ? '#02343F' : '#F0EDCC'));
+    themeMetas.forEach((m) => (m.content = t === 'dark' ? '#0B1424' : '#FDF1E2'));
     themeBtn.setAttribute('aria-label', UI[L][t === 'dark' ? 'toLight' : 'toDark']);
   }
   themeBtn.onclick = () => {
@@ -531,6 +534,11 @@
       const v = l === 'km' ? KM[n.dataset.t] : null;
       n.innerHTML = v ?? EN.get(n);
     });
+    // Sliding buttons: the second copy of the label comes from data-label (CSS).
+    document.querySelectorAll('.sl > span').forEach((n) => (n.dataset.label = n.textContent.trim()));
+    // Chapter headings show the section name in the other language at the right (CSS).
+    const other = (s) => s.replace(/<b>.*?<\/b>/, '').trim();
+    document.querySelectorAll('.eyebrow').forEach((n) => (n.dataset.other = other(l === 'km' ? EN.get(n) : KM[n.dataset.t])));
     document.title = UI[l].title;
     $('photo').alt = UI[l].alt;
     altImgs.forEach((im) => (im.alt = l === 'km' ? im.dataset.altKm : im.dataset.altEn));
