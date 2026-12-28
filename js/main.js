@@ -137,7 +137,7 @@
 
   // Reveal on scroll
   const watched = document.querySelectorAll(
-    '.rv,.timeline,.flow,[data-count]',
+    '.rv,.stairs,.flow,[data-count]',
   );
   if (hasIO) {
     const io = new IntersectionObserver(

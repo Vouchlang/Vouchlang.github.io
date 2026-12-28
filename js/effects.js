@@ -61,5 +61,28 @@
     });
   }
 
-  if (fine && !reduce) dock(document.getElementById('menu'));
+  // Experience cards: they tilt towards the pointer and the foil moves with it.
+  // The idea is ThreeUI's "Holo Card"; without a mouse the foil drifts slowly (CSS).
+  function tilt(card) {
+    const set = (k, v) => card.style.setProperty(k, v);
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect(),
+        a = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+        b = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      card.classList.add('held');
+      set('--shine-x', (a * 100).toFixed(1) + '%');
+      set('--shine-y', (b * 100).toFixed(1) + '%');
+      set('--ry', ((a - 0.5) * 13).toFixed(2) + 'deg');
+      set('--rx', ((0.5 - b) * 11).toFixed(2) + 'deg');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('held');
+      ['--shine-x', '--shine-y', '--rx', '--ry'].forEach((k) => card.style.removeProperty(k));
+    });
+  }
+
+  if (fine && !reduce) {
+    dock(document.getElementById('menu'));
+    document.querySelectorAll('.role').forEach(tilt);
+  }
 }

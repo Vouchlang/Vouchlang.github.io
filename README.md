@@ -40,7 +40,11 @@ portfolio/
 │   ├── i18n.js       Khmer text and the labels used in both languages
 │   ├── main.js       behaviour: language switch, demo, scroll effects, screenshots
 │   ├── scene.js      the 3D landscape behind the page
-│   ├── effects.js    menu dock (from ThreeUI)
+│   ├── orbit.js      the turning project stage, and the window with each project's details
+│   ├── cast.js       the four 3D figures on that stage, drawn from simple shapes
+│   ├── orb.js        the turning globe of tools in the skills section
+│   ├── shelf.js      the class books that come forward and open
+│   ├── effects.js    menu dock (from ThreeUI) and the tilt of the experience cards
 │   └── vendor/
 │       └── three.min.js   Three.js r149, MIT licence, kept here so nothing loads from a CDN
 └── images/
@@ -105,11 +109,12 @@ Lecturers create classes and tasks, each with an instruction and a rubric, then 
 |---|---|---|
 | Hybrid App Development | Year 4 | Flutter, Dart, layouts, widgets, state management, publishing |
 | Web App Development I | ICTB2007, 3 credits | HTML, CSS, Tailwind, SEO basics |
-| Computer for Administrator | FDY1005, 3 credits | Office computing, including Word and Excel |
+| Computer for Administration | FDY1005, Year 1, 3 credits | 14 lessons: computers and typing, Windows, Word (3 to 8), Excel (9 to 12), PowerPoint, internet and email |
 
 - Prepares lessons in Khmer
 - Prefers active and group learning to lectures alone
 - Wrote a Hybrid App Development (Flutter) book in Khmer, and a textbook for Web App Development I
+- Course book for Computer for Administration: "Computer for Administration", 7th edition, October 2025, by Hong Bunleab, published by USEA. Vouchlang did not write it; its credits page names Vouchlang in the spelling-check team and in the design and typing team. The book is copyrighted and sold by the university, and its exercises use people's names, so never add the PDF, its pages, its cover or its exercises to this repository. Only the lesson titles are used.
 - Tracks how well classes reach their course learning outcomes
 
 ### 5. Research and quality
@@ -163,6 +168,12 @@ Do not add skill percentages or star ratings.
 - Slow devices get fewer pixels, then no idle movement. With reduced motion the scene is one still picture. Without WebGL the earlier flat design shows (palms, road and marquee).
 - The menu dock and sliding button labels are adapted from ThreeUI Community (MIT). Keep the licence notice in `js/effects.js`.
 
+**Projects, 28 December 2026:** Vouchlang wants the projects shown as an orbit of 3D figures, in the style of a character stage (Scrolltide's "KOMA" was the example; nothing is copied from it). Each project has a figure on a turning stone stage: a student with a phone, a technician, a student with a rating board, and a robot. The robot looks like a blueprint because the homework system is still in planning; give it solid colours when it is built. The figures are made up and show no real people, and their screens are drawings. Clicking one opens its details, which are still the `.pj` cards in `index.html`. To add a project, add a card and a `.planet` button in the same order, and a figure in `js/cast.js`; the spacing is for four. Without WebGL, plain planets going round a moon show instead.
+
+**Experience and tools, 28 December 2026:** Vouchlang asked for ThreeUI concepts here too. Experience is a set of cards that tilt and shine, after "Holo Card" and "Engraved Certificate"; the drawings on them are SVG in `index.html`. Tools are a turning globe after "Orb Gallery" and "Constellation Field", drawn by `js/orb.js`. The globe reads its names from the list next to it, so change tools only in `index.html` and `js/i18n.js`. Only the ideas come from ThreeUI, not the code.
+
+**Education and classes, 28 December 2026:** Education is three temple steps with the years carved in, after ThreeUI's "Numeral Plates". Classes are books on a shelf, after "Bookshelf" and "Bestsellers Book Showcase": the chosen book comes forward and opens on its lessons or topics. The cover drawings are our own SVG in `index.html`, not the real covers. To add a class, add a `.tome`, a word in `.words` and a row in `.courses`, all in the same order; the places on the shelf are for three.
+
 **Colours, 28 December 2026:** the two-colour teal and cream palette did not suit the 3D scene, so Vouchlang asked for better colours. This replaces both colour rules above.
 
 | Use | Light (sunrise) | Dark (moonlit night) |
@@ -185,9 +196,9 @@ Ask Vouchlang for these. Until they are given, leave them off the page. Do not s
 - [x] Degrees and past work experience: education (high school 2018; Bachelor of Science in IT 2022 at USEA; Master of Science in IT at USEA now). Work: now Head of Mobile App Development and Lecturer at USEA; before, Graphic Designer at Cafe 101 (no dates given)
 - [ ] Project screenshots that are safe to show: Helpdesk done (`images/helpdesk/`: login, dashboard, assets, repairs). They were taken from a throwaway copy filled with the project's sample data, with every person renamed to "Staff Member 1", "Technician 1" and so on. Self-evaluation done (`images/self-eval/`: questions, result, lecturer setup). The tool lives as a Claude artifact, not in Documents/USEA_Teaching; the pictures were taken from a local copy with sample answers. Its test entries were removed on 26 December 2026; it now has 5 questions, with totals from 5 to 25. The homework checker is still in planning.
 - [x] Permission from USEA to show USEA Verify publicly: not given; it is still in testing, so it is off the page
-- [x] Correct course name: "Computer for Administrator" (confirmed)
+- [x] Correct course name: "Computer for Administration" (corrected by Vouchlang, 28 December 2026)
 - In Khmer, Vouchlang is called គ្រូបង្រៀន, not សាស្ត្រាចារ្យ
-- [x] Vouchlang checked the Khmer text (the `KM` object in `js/i18n.js`) and approved it on 26 December 2026.
+- [x] Vouchlang checked the Khmer text (the `KM` object in `js/i18n.js`) and approved it on 26 December 2026, and the lines added for the projects and teaching sections on 28 December 2026.
 
 ## Privacy
 
