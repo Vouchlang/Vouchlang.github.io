@@ -24,7 +24,7 @@ Vouchlang's pronouns are not given. On the page, write in the first person ("I t
 - Static site: plain HTML, CSS and JavaScript, split by job: markup in `index.html`, styles in `css/`, scripts in `js/`.
 - Scripts are ordinary `<script>` files, not modules, so the page still works when opened straight from the folder.
 - No database, backend, login, framework or build step.
-- No tracking, no cookies, and no visitor data saved or sent. Two exceptions, chosen by Vouchlang (December 2026): the light/dark choice and the English/Khmer choice are saved in the visitor's own browser (`localStorage`, keys `nv-theme` and `nv-lang`) so they are remembered between visits. They are never sent anywhere.
+- No tracking, no cookies, and no visitor data saved or sent. Three exceptions, chosen by Vouchlang (December 2026): the light/dark choice, the English/Khmer choice and the Modern/Minimal choice are saved in the visitor's own browser (`localStorage`, keys `nv-theme`, `nv-lang` and `nv-look`) so they are remembered between visits. They are never sent anywhere.
 - The only outside resource is Google Fonts. Keep a fallback font for each.
 - Put images in an `images/` folder, compressed, each with alt text.
 - The page must open correctly by double-clicking `index.html`.
@@ -34,7 +34,8 @@ portfolio/
 ├── index.html        page content (English text lives here)
 ├── README.md
 ├── css/
-│   └── style.css     all styles: colours, layout, animation
+│   ├── style.css     the Modern theme: colours, layout, animation
+│   └── minimal.css   the Minimal theme, loaded instead of style.css
 ├── js/
 │   ├── contact.js    contact links (edit this to add or hide one)
 │   ├── i18n.js       Khmer text and the labels used in both languages
@@ -44,8 +45,8 @@ portfolio/
 │   ├── cast.js       the four 3D figures on that stage, drawn from simple shapes
 │   ├── orb.js        the turning globe of tools in the skills section
 │   ├── shelf.js      the class books that come forward and open
-│   ├── studies.js    the lights that form a scene for each research study
-│   ├── effects.js    menu dock (from ThreeUI) and the tilt of the experience cards
+│   ├── minimal.js    the project tiles and window of the Minimal theme
+│   ├── effects.js    menu dock (from ThreeUI), the tilt of the experience cards, and the postcard that turns over
 │   └── vendor/
 │       └── three.min.js   Three.js r149, MIT licence, kept here so nothing loads from a CDN
 └── images/
@@ -176,7 +177,15 @@ Do not add skill percentages or star ratings.
 
 **Education and classes, 28 December 2026:** Education is three temple steps with the years carved in, after ThreeUI's "Numeral Plates". Classes are books on a shelf, after "Bookshelf" and "Bestsellers Book Showcase": the chosen book comes forward and opens on its lessons or topics. The cover drawings are our own SVG in `index.html`, not the real covers. To add a class, add a `.tome`, a word in `.words` and a row in `.courses`, all in the same order; the places on the shelf are for three.
 
-**Research, 28 December 2026:** a field of small lights gathers into a scene for each study, after ThreeUI's "Structure Flow" and "3D Paper". It plays through the three once, then rests; choosing a study, or dragging, takes over. The people and their number are made up, and the scenes are not charts: do not add figures or results unless Vouchlang gives them. To add a study, add an `<li>` in `.studies` and a scene in `SCENES` and `VIEW` in `js/studies.js`.
+**Research, 28 December 2026:** three plain cards, each with one small isometric drawing (a survey sheet and graduation cap, speech bubbles, a seal with a tick), after ThreeUI's "Isometric Illustration". An earlier version with moving lights was too complicated for Vouchlang, so keep this section simple. The drawings are SVG in `index.html` and are not charts: do not add figures or results unless Vouchlang gives them.
+
+**Contact, 28 December 2026:** a postcard, after the contact card on ThreeUI's "Turun" page. It shows its Angkor picture, then turns over once to the message and the contact links (`js/effects.js`). With reduced motion or without JavaScript it is already turned. It is cream paper in both themes. The stamp and postmark are decoration, so keep dates and prices off them.
+
+**Two themes, 28 December 2026:** Vouchlang asked for a second, minimalist theme next to the first one. Both have a light and a dark mode, and the button after "Contact" in the menu switches between them. Visitors see **Modern** first; a `?look=minimal` or `?look=modern` link opens one directly.
+
+- **Modern** is everything described in this section: the 3D scene, orbit, books, globe and postcard. Its styles are `css/style.css`.
+- **Minimal** is the same content with white space, large type, soft grey panels and one orange accent (`#c2410c`, dark mode `#ff8a4c`). The photo is in the opening. Projects are four tiles that open in a window (`js/minimal.js`), and things move only when the visitor scrolls or points. No 3D scripts are downloaded. Its styles are `css/minimal.css`, which replaces `style.css` completely; the colours are at the top. A first version, plain text rows in teal and cream, looked dull to Vouchlang, so keep the pictures large and the text short.
+- The small script in the head of `index.html` picks the theme before the page is drawn. After adding something new to the page, style it in both files.
 
 **Colours, 28 December 2026:** the two-colour teal and cream palette did not suit the 3D scene, so Vouchlang asked for better colours. This replaces both colour rules above.
 

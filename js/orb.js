@@ -13,7 +13,7 @@
   const canvas = document.createElement('canvas');
   const x = canvas.getContext('2d');
 
-  if (x && window.ResizeObserver && window.IntersectionObserver) {
+  if (root.dataset.look !== 'minimal' && x && window.ResizeObserver && window.IntersectionObserver) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const TURN = Math.PI * 2;
     const rows = [...list.children];

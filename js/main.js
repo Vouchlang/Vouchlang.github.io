@@ -4,13 +4,30 @@
 {
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
+  const minimal = root.dataset.look === 'minimal';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   let L = 'en';
   const num = (n) => (L === 'km' ? km(n) : String(n));
   const arrow =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  // One small drawing for each kind of contact link.
+  const ICON = {
+    email: 'M3 6h18v12H3zM3 7l9 7 9-7',
+    telegram: 'M21 4L3 11l6 2.5L18 7l-6.5 8 6 4.5zM9 13.5V20l3-4',
+    github: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
+  };
+  const anyLink = 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1';
   UI.en.alt = $('photo').alt;
+
+  // In the Minimal theme there are no books and no globe, so these names are plain text.
+  if (minimal)
+    document.querySelectorAll('.courses h3 button, .sk-row h3 button').forEach((b) => {
+      const s = document.createElement('span');
+      if (b.dataset.t) s.dataset.t = b.dataset.t;
+      s.append(...b.childNodes);
+      b.replaceWith(s);
+    });
 
   // Contact links
   function renderLinks() {
@@ -33,10 +50,13 @@
           a.rel = 'noopener';
         }
         a.innerHTML =
+          `<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k] || anyLink}"/></svg></i>` +
           '<span class="k"></span><span class="v" lang="en"></span>' +
           arrow;
         a.querySelector('.k').textContent = u[k];
-        a.querySelector('.v').textContent = shown;
+        // A long address may only break before its @.
+        const [name, ...rest] = shown.split(/(?=@)/);
+        a.querySelector('.v').append(name, ...rest.flatMap((s) => [document.createElement('wbr'), s]));
         li.append(a);
         if (k === 'email' && navigator.clipboard) {
           const b = document.createElement('button');
@@ -177,15 +197,14 @@
     { passive: true },
   );
   onScroll();
+  // The menu link of the section in the middle of the screen; none at the opening.
+  const current = () => links.filter((a) => document.querySelector(a.hash).getBoundingClientRect().top < innerHeight / 2).pop();
   if (hasIO) {
     const nio = new IntersectionObserver(
-      (es) =>
-        es.forEach((e) => {
-          if (e.isIntersecting)
-            links.forEach((a) =>
-              a.classList.toggle('active', a.hash === '#' + e.target.id),
-            );
-        }),
+      () => {
+        const now = current();
+        links.forEach((a) => a.classList.toggle('active', a === now));
+      },
       { rootMargin: '-45% 0px -50% 0px' },
     );
     links.forEach((a) => {
@@ -246,7 +265,7 @@
     shotBtns = [...shotBox.querySelectorAll('.shot-tabs button')];
   let si = 0,
     shotTimer = null,
-    picked = false;
+    picked = minimal; // Minimal: the pictures only change when asked
   const showShot = (k) => {
     si = k;
     shotImgs.forEach((im, j) => im.classList.toggle('on', j === k));
@@ -331,7 +350,7 @@
     return a.l + ((y - a.y) / (b.y - a.y)) * (b.l - a.l);
   }
   // The 3D scene (js/scene.js) has its own road; this flat one is the stand-in.
-  const flatRoad = () => !root.classList.contains('has-scene');
+  const flatRoad = () => !minimal && !root.classList.contains('has-scene');
   function buildRoad() {
     if (!flatRoad()) return;
     const W = roadMain.clientWidth;
@@ -465,10 +484,14 @@
   // index.html reads it and sets the first theme before the page is drawn.
   const themeBtn = $('themeBtn');
   const themeMetas = [...document.querySelectorAll('meta[name="theme-color"]')];
+  const PAGE = {
+    modern: { light: '#FDF1E2', dark: '#0B1424' },
+    minimal: { light: '#FFFFFF', dark: '#0C0C0D' },
+  };
   let themeChosen = 'themeChosen' in root.dataset;
   function paintTheme(t) {
     root.dataset.theme = t;
-    themeMetas.forEach((m) => (m.content = t === 'dark' ? '#0B1424' : '#FDF1E2'));
+    themeMetas.forEach((m) => (m.content = PAGE[root.dataset.look][t]));
     themeBtn.setAttribute('aria-label', UI[L][t === 'dark' ? 'toLight' : 'toDark']);
   }
   themeBtn.onclick = () => {
@@ -501,6 +524,45 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
     if (!themeChosen) paintTheme(e.matches ? 'dark' : 'light');
   });
+
+  // Modern or Minimal. The choice is saved in the visitor's own browser
+  // (localStorage 'nv-look') and never sent anywhere. The two have different
+  // stylesheets and scripts, so the page loads again, at the same section.
+  const lookBtn = $('lookBtn');
+  const nextLook = minimal ? 'modern' : 'minimal';
+  function paintLook() {
+    const name = lookBtn.querySelector('span');
+    name.textContent = UI[L].look[nextLook];
+    name.dataset.full = UI[L].toLook[nextLook]; // shown in the phone menu (CSS)
+    lookBtn.title = UI[L].toLook[nextLook];
+    lookBtn.setAttribute('aria-label', UI[L].toLook[nextLook]);
+  }
+  lookBtn.onclick = () => {
+    const u = new URL(location.href);
+    u.searchParams.delete('look');
+    try {
+      localStorage.setItem('nv-look', nextLook);
+    } catch (e) {
+      u.searchParams.set('look', nextLook);
+    }
+    const here = current();
+    u.hash = here ? here.hash : '';
+    history.replaceState({ switched: true }, '', u);
+    location.reload();
+  };
+  // After a switch: go to the same section once everything has its final height.
+  // The browser may only keep the place itself again when the page is left, or it
+  // would jump back to the old place now.
+  if (history.state?.switched) {
+    history.scrollRestoration = 'manual';
+    history.replaceState(null, '', location.href);
+    addEventListener('pagehide', () => (history.scrollRestoration = 'auto'));
+    const go = () => (document.getElementById(location.hash.slice(1)) || document.body).scrollIntoView({ behavior: 'instant' });
+    addEventListener('load', () => {
+      go();
+      if (document.fonts) document.fonts.ready.then(go);
+    });
+  }
 
   // USEA app illustration: switch between the guest and student home screens.
   const ua = $('ua');
@@ -540,12 +602,13 @@
     const other = (s) => s.replace(/<b>.*?<\/b>/, '').trim();
     document.querySelectorAll('.eyebrow').forEach((n) => (n.dataset.other = other(l === 'km' ? EN.get(n) : KM[n.dataset.t])));
     document.title = UI[l].title;
-    $('photo').alt = UI[l].alt;
+    $('photo').alt = document.querySelector('.hero-photo').alt = UI[l].alt;
     altImgs.forEach((im) => (im.alt = l === 'km' ? im.dataset.altKm : im.dataset.altEn));
     $('shotOpen').setAttribute('aria-label', UI[l].zoom);
     shotBox.querySelector('.shot-tabs').setAttribute('aria-label', UI[l].screens);
     ua.querySelector('.ph-seg').setAttribute('aria-label', UI[l].who);
     paintTheme(root.dataset.theme);
+    paintLook();
     document
       .querySelector('.lang')
       .setAttribute('aria-label', UI[l].lang);

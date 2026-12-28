@@ -12,7 +12,8 @@
   const dialog = document.getElementById('pjDlg');
   const list = document.querySelector('.pj-list');
 
-  if (dialog.showModal && window.IntersectionObserver) {
+  // The Minimal theme shows the plain list of cards.
+  if (root.dataset.look !== 'minimal' && dialog.showModal && window.IntersectionObserver) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const planets = [...orbit.querySelectorAll('.planet')];
     const rings = [...orbit.querySelectorAll('.ring')];

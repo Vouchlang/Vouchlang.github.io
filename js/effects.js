@@ -23,7 +23,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-{
+// The Minimal theme uses none of this.
+if (document.documentElement.dataset.look !== 'minimal') {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -61,7 +62,7 @@
     });
   }
 
-  // Experience cards: they tilt towards the pointer and the foil moves with it.
+  // Experience cards and the postcard: they tilt towards the pointer and the foil moves with it.
   // The idea is ThreeUI's "Holo Card"; without a mouse the foil drifts slowly (CSS).
   function tilt(card) {
     const set = (k, v) => card.style.setProperty(k, v);
@@ -81,8 +82,26 @@
     });
   }
 
+  // Contact: a postcard, after the one on ThreeUI's "Turun" page. It shows its
+  // picture, then turns over once to the writing. Without this it is just the writing.
+  const post = document.getElementById('post');
+  if (!reduce && 'IntersectionObserver' in window) {
+    post.classList.add('face');
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setTimeout(() => post.classList.replace('face', 'turn'), 650);
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(post);
+    // Reached with the keyboard: turn at once, so that the links can be seen.
+    post.addEventListener('focusin', () => post.classList.replace('face', 'turn'));
+  }
+
   if (fine && !reduce) {
     dock(document.getElementById('menu'));
-    document.querySelectorAll('.role').forEach(tilt);
+    document.querySelectorAll('.role, .post-tilt').forEach(tilt);
   }
 }

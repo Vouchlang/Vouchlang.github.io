@@ -4,10 +4,10 @@
 // the code and the cover drawings are our own.
 //
 // The books and the list are normal HTML in index.html, in the same order, and
-// without this file the contents simply show under each cover. The turning and
+// without this file the contents simply show under each cover. The Minimal theme does not use it. The turning and
 // opening is CSS (see "Teaching" in css/style.css): this file only sets classes.
 
-{
+if (document.documentElement.dataset.look !== 'minimal') {
   const shelf = document.getElementById('shelf');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const books = [...shelf.querySelectorAll('.tome')];

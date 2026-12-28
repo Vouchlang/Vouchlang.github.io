@@ -266,6 +266,45 @@ html:not([lang='km']) [data-only='km'] {
   background: var(--accent);
   color: var(--on-accent);
 }
+/* Modern or Minimal: a small icon in the bar, with its name where there is room. */
+.look-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 15px Onest, Siemreap, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+.look-btn:hover {
+  border-color: var(--ink);
+}
+.look-btn svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+.look-btn circle {
+  fill: var(--accent);
+  stroke: none;
+}
+@media (min-width: 941px) and (max-width: 1080px) {
+  .look-btn span {
+    display: none;
+  }
+}
 .lang {
   position: relative;
   display: flex;
@@ -442,6 +481,19 @@ html[lang='km'] .knob {
     color: var(--ink);
   }
 }
+@media (max-width: 940px) {
+  .look-btn {
+    min-height: 50px;
+    margin: 8px 0 0;
+  }
+  .look-btn span {
+    font-size: 0;
+  }
+  .look-btn span::after {
+    content: attr(data-full);
+    font-size: 16px;
+  }
+}
 @media (max-width: 400px) {
   .bn {
     display: none;
@@ -449,6 +501,9 @@ html[lang='km'] .knob {
 }
 
 /* ---------- Hero ---------- */
+.hero-photo {
+  display: none;
+}
 .hero {
   position: relative;
   overflow: hidden;
@@ -2855,126 +2910,147 @@ html:not(.js) .flow li::before {
 }
 
 /* ---------- Research ---------- */
+/* Three plain cards, each with one small isometric drawing. */
 .studies {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
   margin-top: 56px;
 }
 .studies > li {
-  --wait: 0;
   position: relative;
-  overflow: hidden;
-  padding: 24px 26px 28px;
-  border: 1px solid transparent;
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  transition:
-    border-color 0.4s,
-    background 0.4s,
-    translate 0.5s var(--ease);
+  padding: 18px 30px 34px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
 }
 .studies .n {
+  position: absolute;
+  left: 30px;
+  top: 28px;
   font:
-    500 14px Unbounded,
+    500 15px Unbounded,
     Siemreap,
     sans-serif;
   color: var(--accent);
 }
 .studies h3 {
-  margin: 14px 0 8px;
-}
-.studies h3 button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
+  margin: 10px 0 10px;
 }
 .studies p {
   font-size: 16px;
   line-height: 1.6;
   color: var(--soft);
 }
-/* With js/studies.js: a stage of small lights above the three studies. */
-.lights {
-  position: relative;
-  height: clamp(340px, 54vh, 500px);
-  margin: 8px calc(50% - 50vw) 14px;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: grab;
-}
-.lights:active {
-  cursor: grabbing;
-}
-/* Page colour behind the lights, so that the temple does not show through them. */
-.lights::before {
-  content: '';
-  position: absolute;
-  inset: -6% 0 -14%;
-  background: radial-gradient(46% 56% at 50% 54%, color-mix(in srgb, var(--bg) 92%, transparent) 52%, transparent);
-}
-.lights canvas {
-  -webkit-mask: linear-gradient(transparent, #000 9%);
-  mask: linear-gradient(transparent, #000 9%);
-  position: absolute;
-  inset: 0;
+.iso {
+  display: block;
   width: 100%;
-  height: 100%;
+  max-width: 330px;
+  margin-inline: auto;
+  overflow: visible;
+  /* t = the tile, w = paper, g = gold, n = navy; 1 to 3 = front, side, shade. */
+  --t1: light-dark(#f6dfc1, #2a3d60);
+  --t2: light-dark(#e6c49b, #203152);
+  --t3: light-dark(#d3a978, #182643);
+  --w1: light-dark(#fffefb, #fbf0df);
+  --w2: light-dark(#ecdcc4, #dcc6a5);
+  --w3: light-dark(#dac3a2, #bfa57f);
+  --g1: #f7b545;
+  --g2: #df9729;
+  --g3: #bd7715;
+  --n1: light-dark(#2b3a66, #5b7ab8);
+  --n2: light-dark(#1f2b4f, #456199);
+  --n3: light-dark(#151d38, #334b7a);
 }
-.has-lights .studies {
-  margin-top: 0;
+.iso .b1 { fill: var(--t1); }
+.iso .b2 { fill: var(--t2); }
+.iso .b3 { fill: var(--t3); }
+.iso .w1 { fill: var(--w1); }
+.iso .w2 { fill: var(--w2); }
+.iso .w3 { fill: var(--w3); }
+.iso .g1 { fill: var(--g1); }
+.iso .g2 { fill: var(--g2); }
+.iso .g3 { fill: var(--g3); }
+.iso .n1 { fill: var(--n1); }
+.iso .n2 { fill: var(--n2); }
+.iso .n3 { fill: var(--n3); }
+.iso .sh {
+  fill: rgb(20 14 40 / 0.16);
 }
-.has-lights .studies > li,
-.has-lights .studies h3 button {
-  cursor: pointer;
+.iso .dt {
+  fill: #1b2440;
 }
-.has-lights .studies > li::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--accent);
-  transform: scaleX(var(--wait));
-  transform-origin: left;
+.iso :is(.ln, .ck, .ts, .tick) {
+  fill: none;
+  stroke: #c9b79c;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.has-lights .studies > li.lit {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  background: var(--surface);
-  translate: 0 -8px;
+.iso .ck {
+  stroke: #b5400f;
+  stroke-width: 4;
 }
-.has-lights .studies > li:hover h3,
-.has-lights .studies > li.lit h3 {
-  color: var(--accent);
+.iso .ts {
+  stroke: var(--g1);
+  stroke-width: 3;
+}
+.iso .tick {
+  stroke: #1b2440;
+  stroke-width: 10;
+}
+.iso .lift {
+  transition: transform 0.7s var(--ease);
+}
+/* The parts settle onto the tile as the card appears, and rise a little under the pointer. */
+.js .studies .rv:not(.on) .lift {
+  transform: translateY(-34px);
+}
+.js .studies .rv:not(.on) .lift.top {
+  transform: translateY(-80px);
+}
+.studies .lift {
+  transition-duration: 1.1s;
+}
+.studies > li:hover .lift {
+  transform: translateY(-7px);
+  transition-duration: 0.6s;
+}
+.studies > li:hover .lift.top {
+  transform: translateY(-18px);
 }
 @media (max-width: 880px) {
   .studies {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-  .lights {
-    height: clamp(250px, 66vw, 440px);
-    margin-bottom: 8px;
-    scroll-margin-top: 84px;
+    gap: 14px;
   }
   .studies > li {
-    padding: 18px 22px 22px;
-    border-radius: 20px;
+    padding: 14px 24px 28px;
+    border-radius: 24px;
   }
-  .studies h3 {
-    margin-top: 8px;
+  .studies .n {
+    left: 24px;
+    top: 24px;
   }
-  .has-lights .studies > li.lit {
-    translate: 0;
+  .iso {
+    max-width: 270px;
   }
 }
-@media print {
-  .lights {
-    display: none;
+@media (min-width: 600px) and (max-width: 880px) {
+  .studies > li {
+    display: grid;
+    grid-template: 1fr auto auto 1fr / 250px minmax(0, 1fr);
+    column-gap: 28px;
+    padding-block: 18px;
+  }
+  .iso {
+    grid-row: 1 / -1;
+  }
+  .studies h3 {
+    grid-area: 2 / 2;
+  }
+  .studies p {
+    grid-area: 3 / 2;
   }
 }
 
@@ -3232,79 +3308,201 @@ html[lang='km'] .chips li {
 .contact .eyebrow::after {
   background: color-mix(in srgb, var(--cink) 30%, transparent);
 }
+/* The postcard. It is paper in both themes, so it always uses the light colours. */
+.post {
+  margin-top: 34px;
+  perspective: 1700px;
+}
+.post-tilt {
+  transform: rotateX(calc(var(--rx, 0deg) * 0.4)) rotateY(calc(var(--ry, 0deg) * 0.45));
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease);
+}
+.post-tilt.held {
+  transition-duration: 0.16s;
+}
+.post-card {
+  position: relative;
+  color-scheme: light;
+  color: var(--ink);
+  transform-style: preserve-3d;
+}
+.post-back,
+.post-front {
+  border-radius: 26px;
+  background: light-dark(#fffaf1, #fffaf1);
+  box-shadow: 0 50px 80px -44px rgb(10 8 24 / 0.6);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.post-back {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: clamp(28px, 4vw, 52px) 0;
+}
+.post-msg,
+.post-to {
+  display: flex;
+  flex-direction: column;
+  padding-inline: clamp(24px, 4vw, 52px);
+}
+.post-msg {
+  justify-content: space-between;
+  gap: 32px;
+}
+.post-to {
+  border-left: 1px solid var(--line);
+}
 .contact h2 {
-  max-width: 17ch;
-  font-size: clamp(32px, 5.8vw, 72px);
-  line-height: 1.08;
+  font-size: clamp(27px, 3.5vw, 46px);
+  line-height: 1.16;
 }
 .contact .where {
-  margin-top: 22px;
-  font-size: 18px;
-  color: color-mix(in srgb, var(--cink) 88%, transparent);
-  max-width: 52ch;
+  font-size: 16px;
+  color: #545a70;
+  max-width: 44ch;
 }
 .contact :focus-visible {
   outline-color: var(--cink);
 }
+.contact .post :focus-visible {
+  outline-color: var(--ink);
+}
+.post-mail {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+.postmark {
+  width: 176px;
+  margin: 12px -34px 0 0;
+  z-index: 1;
+  fill: none;
+  stroke: #1b2440;
+  stroke-width: 1.6;
+  opacity: 0.5;
+  rotate: -8deg;
+}
+.postmark text {
+  fill: #1b2440;
+  stroke: none;
+  font: 600 13px Onest, sans-serif;
+  letter-spacing: 0.4px;
+}
+/* The small half circles round the edge are cut out of the stamp. */
+.stamp {
+  width: 108px;
+  height: 132px;
+  padding: 11px 11px 8px;
+  background: #f0d3a6;
+  text-align: center;
+  --holes: radial-gradient(circle, transparent 3.6px, #000 4.1px) -6px -6px / 12px 12px,
+    linear-gradient(#000 0 0) center / calc(100% - 10px) calc(100% - 10px) no-repeat;
+  -webkit-mask: var(--holes);
+  mask: var(--holes);
+}
+.stamp svg {
+  display: block;
+  background: #b5400f;
+  fill: #1b2440;
+}
+.stamp circle {
+  fill: #f7b545;
+}
+.stamp b {
+  font: 400 15px/1.7 Siemreap, sans-serif;
+  color: #1b2440;
+}
 #links {
-  margin-top: 52px;
-  border-top: 1px solid color-mix(in srgb, var(--cink) 30%, transparent);
+  margin-top: 18px;
 }
 #links li {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 16px;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--cink) 30%, transparent);
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+#links li::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease);
+}
+#links li:is(:hover, :focus-within)::after {
+  transform: none;
 }
 #links a {
-  flex: 1 1 300px;
+  flex: 1;
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) 24px;
   align-items: center;
-  gap: 6px 20px;
-  min-height: 76px;
-  padding: 20px 0;
-  color: var(--cink);
+  column-gap: 14px;
+  padding: 14px 0;
+  color: inherit;
   text-decoration: none;
 }
+#links i {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tint);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+#links li:has(.copy) a > svg {
+  display: none;
+}
+#links li:has(.copy) a {
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+#links a:hover i {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 #links .k {
-  font-size: 15px;
-  color: color-mix(in srgb, var(--cink) 75%, transparent);
+  font-size: 14px;
+  line-height: 1.4;
+  color: #545a70;
 }
 #links .v {
+  grid-area: 2 / 2;
   font:
-    500 clamp(15px, 4.6vw, 26px)/1.3 Unbounded,
-    Onest,
+    600 clamp(15.5px, 1.4vw, 18px)/1.4 Onest,
     sans-serif;
   overflow-wrap: anywhere;
 }
 #links svg {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+#links a > svg {
+  grid-area: 1 / 3 / 3;
   transition: transform 0.45s var(--ease);
 }
-#links a:hover svg {
-  transform: translateX(6px) rotate(-45deg);
-}
-#links a:hover .v {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 7px;
+#links a:hover > svg {
+  transform: rotate(-45deg);
 }
 .copy {
   min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid color-mix(in srgb, var(--cink) 50%, transparent);
+  padding: 0 16px;
+  border: 1px solid var(--palm);
   border-radius: 999px;
   background: transparent;
-  color: var(--cink);
+  color: inherit;
   font:
     600 14px Onest,
     Siemreap,
@@ -3315,15 +3513,121 @@ html[lang='km'] .chips li {
     color 0.25s;
 }
 .copy:hover {
-  background: var(--cink);
-  color: var(--cbg);
+  background: var(--ink);
+  color: var(--bg);
+}
+/* The picture side. js/effects.js shows it first (.face), then turns the card (.turn). */
+.post-front {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  border: 12px solid #fffaf1;
+  transform: rotateY(180deg);
+}
+.post:is(.face, .turn) .post-front {
+  display: block;
+}
+.post.face .post-card {
+  transform: rotateY(-180deg);
+}
+.post.turn .post-card {
+  transition: transform 1.5s cubic-bezier(0.6, 0, 0.15, 1);
+}
+.post-front svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+}
+.post-front .sky { fill: #f3a85a; }
+.post-front .s1 { fill: #f7bd70; }
+.post-front .s2 { fill: #fbd28c; }
+.post-front .s3 { fill: #fff0c6; }
+.post-front .tp { fill: #1b2440; }
+.post-front .wn { fill: #f7b545; }
+.post-front .wt { fill: #b5400f; }
+.post-front .gl {
+  fill: none;
+  stroke: #fbd28c;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.post-front b {
+  position: absolute;
+  left: 34px;
+  top: 22px;
+  font: 400 clamp(40px, 6vw, 76px)/1.6 Siemreap, sans-serif;
+  color: #1b2440;
+}
+@media (max-width: 1000px) {
+  .post-back {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .post-back {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 26px 0 14px;
+  }
+  .post-to {
+    margin-top: 24px;
+    padding-top: 18px;
+    border: 0;
+  }
+  .post-to::before {
+    content: '';
+    margin-bottom: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .post-msg {
+    gap: 16px;
+  }
+  #links {
+    margin-top: 8px;
+  }
+  #links li:last-child {
+    border: 0;
+  }
+}
+@media (max-width: 440px) {
+  .post-msg,
+  .post-to {
+    padding-inline: 20px;
+  }
+  #links li {
+    gap: 6px;
+  }
+  .copy {
+    padding: 0 12px;
+  }
+  #links a,
+  #links li:has(.copy) a {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  #links i {
+    width: 40px;
+    height: 40px;
+  }
+  #links a > svg {
+    display: none;
+  }
+}
+@media print {
+  .post-front {
+    display: none !important;
+  }
+  .post-card {
+    transform: none !important;
+  }
 }
 .foot {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px 24px;
-  margin-top: clamp(64px, 9vw, 112px);
+  margin-top: clamp(40px, 6vw, 72px);
   padding-top: 20px;
   border-top: 1px solid color-mix(in srgb, var(--cink) 30%, transparent);
   font-size: 14px;
@@ -3332,17 +3636,6 @@ html[lang='km'] .chips li {
 .foot a {
   color: var(--cink);
   text-underline-offset: 4px;
-}
-@media (max-width: 640px) {
-  #links a {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  #links .k {
-    grid-column: 1/-1;
-  }
-  .copy {
-    margin-bottom: 18px;
-  }
 }
 
 /* ---------- Road ---------- */
@@ -3554,8 +3847,8 @@ main > .sec > .wrap {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 130vh;
-  padding-top: 44vh;
+  min-height: 120vh;
+  padding-top: 40vh;
   background: linear-gradient(transparent 45%, color-mix(in srgb, var(--bg) 55%, transparent) 75%);
 }
 .has-scene .contact > .wrap {
