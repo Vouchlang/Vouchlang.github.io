@@ -44,6 +44,7 @@ portfolio/
 │   ├── cast.js       the four 3D figures on that stage, drawn from simple shapes
 │   ├── orb.js        the turning globe of tools in the skills section
 │   ├── shelf.js      the class books that come forward and open
+│   ├── studies.js    the lights that form a scene for each research study
 │   ├── effects.js    menu dock (from ThreeUI) and the tilt of the experience cards
 │   └── vendor/
 │       └── three.min.js   Three.js r149, MIT licence, kept here so nothing loads from a CDN
@@ -107,13 +108,14 @@ Lecturers create classes and tasks, each with an instruction and a rubric, then 
 
 | Course | Details | Topics |
 |---|---|---|
-| Hybrid App Development | Year 4 | Flutter, Dart, layouts, widgets, state management, publishing |
-| Web App Development I | ICTB2007, 3 credits | HTML, CSS, Tailwind, SEO basics |
-| Computer for Administration | FDY1005, Year 1, 3 credits | 14 lessons: computers and typing, Windows, Word (3 to 8), Excel (9 to 12), PowerPoint, internet and email |
+| Hybrid App Development | Year 4, Semester 1 | Flutter, Dart, layouts, widgets, state management, publishing |
+| Web App Development I | Year 1, Semester 2 (ICTB2007, 3 credits) | HTML, CSS, Tailwind, SEO basics |
+| Computer for Administration | Year 1, Semester 1 (FDY1005, 3 credits) | 14 lessons: computers and typing, Windows, Word (3 to 8), Excel (9 to 12), PowerPoint, internet and email |
 
 - Prepares lessons in Khmer
 - Prefers active and group learning to lectures alone
 - Wrote a Hybrid App Development (Flutter) book in Khmer, and a textbook for Web App Development I
+- **On the page, show only the course name, year and semester, and what is inside each book** (asked by Vouchlang, 28 December 2026). Do not say who wrote or worked on the books, and leave out codes, credits and the learning-outcome line.
 - Course book for Computer for Administration: "Computer for Administration", 7th edition, October 2025, by Hong Bunleab, published by USEA. Vouchlang did not write it; its credits page names Vouchlang in the spelling-check team and in the design and typing team. The book is copyrighted and sold by the university, and its exercises use people's names, so never add the PDF, its pages, its cover or its exercises to this repository. Only the lesson titles are used.
 - Tracks how well classes reach their course learning outcomes
 
@@ -173,6 +175,8 @@ Do not add skill percentages or star ratings.
 **Experience and tools, 28 December 2026:** Vouchlang asked for ThreeUI concepts here too. Experience is a set of cards that tilt and shine, after "Holo Card" and "Engraved Certificate"; the drawings on them are SVG in `index.html`. Tools are a turning globe after "Orb Gallery" and "Constellation Field", drawn by `js/orb.js`. The globe reads its names from the list next to it, so change tools only in `index.html` and `js/i18n.js`. Only the ideas come from ThreeUI, not the code.
 
 **Education and classes, 28 December 2026:** Education is three temple steps with the years carved in, after ThreeUI's "Numeral Plates". Classes are books on a shelf, after "Bookshelf" and "Bestsellers Book Showcase": the chosen book comes forward and opens on its lessons or topics. The cover drawings are our own SVG in `index.html`, not the real covers. To add a class, add a `.tome`, a word in `.words` and a row in `.courses`, all in the same order; the places on the shelf are for three.
+
+**Research, 28 December 2026:** a field of small lights gathers into a scene for each study, after ThreeUI's "Structure Flow" and "3D Paper". It plays through the three once, then rests; choosing a study, or dragging, takes over. The people and their number are made up, and the scenes are not charts: do not add figures or results unless Vouchlang gives them. To add a study, add an `<li>` in `.studies` and a scene in `SCENES` and `VIEW` in `js/studies.js`.
 
 **Colours, 28 December 2026:** the two-colour teal and cream palette did not suit the 3D scene, so Vouchlang asked for better colours. This replaces both colour rules above.
 

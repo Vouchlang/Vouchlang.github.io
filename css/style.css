@@ -2395,32 +2395,17 @@ html:not(.js) .flow li::before {
   letter-spacing: inherit;
   text-align: left;
 }
-.code {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 14px;
-  margin-bottom: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--accent);
-}
-.code small {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--soft);
-}
-.courses p:not(.code) {
+.courses p {
   margin-top: 8px;
   font-size: 16px;
   line-height: 1.6;
   color: var(--soft);
 }
-.courses p.by {
-  color: var(--ink);
-}
-.cap {
-  margin: 22px 0 0 28px;
-  color: var(--soft);
+.courses p.term {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
 }
 .has-scene .courses {
   --soft: light-dark(#545a70, #aab4c6);
@@ -2852,8 +2837,7 @@ html:not(.js) .flow li::before {
   .front b {
     font-size: 16px;
   }
-  .shelf-hint,
-  .cap {
+  .shelf-hint {
     margin-left: 0;
   }
 }
@@ -2871,38 +2855,126 @@ html:not(.js) .flow li::before {
 }
 
 /* ---------- Research ---------- */
-.three {
+.studies {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
   margin-top: 56px;
 }
-.rs {
-  padding: 26px 26px 34px;
+.studies > li {
+  --wait: 0;
+  position: relative;
+  overflow: hidden;
+  padding: 24px 26px 28px;
+  border: 1px solid transparent;
   border-radius: 24px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  transition:
+    border-color 0.4s,
+    background 0.4s,
+    translate 0.5s var(--ease);
 }
-.rs .n {
+.studies .n {
   font:
     500 14px Unbounded,
     Siemreap,
     sans-serif;
   color: var(--accent);
 }
-.rs h3 {
-  margin: 72px 0 10px;
+.studies h3 {
+  margin: 14px 0 8px;
 }
-.rs p {
+.studies h3 button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+.studies p {
   font-size: 16px;
+  line-height: 1.6;
   color: var(--soft);
 }
+/* With js/studies.js: a stage of small lights above the three studies. */
+.lights {
+  position: relative;
+  height: clamp(340px, 54vh, 500px);
+  margin: 8px calc(50% - 50vw) 14px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.lights:active {
+  cursor: grabbing;
+}
+/* Page colour behind the lights, so that the temple does not show through them. */
+.lights::before {
+  content: '';
+  position: absolute;
+  inset: -6% 0 -14%;
+  background: radial-gradient(46% 56% at 50% 54%, color-mix(in srgb, var(--bg) 92%, transparent) 52%, transparent);
+}
+.lights canvas {
+  -webkit-mask: linear-gradient(transparent, #000 9%);
+  mask: linear-gradient(transparent, #000 9%);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.has-lights .studies {
+  margin-top: 0;
+}
+.has-lights .studies > li,
+.has-lights .studies h3 button {
+  cursor: pointer;
+}
+.has-lights .studies > li::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(var(--wait));
+  transform-origin: left;
+}
+.has-lights .studies > li.lit {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: var(--surface);
+  translate: 0 -8px;
+}
+.has-lights .studies > li:hover h3,
+.has-lights .studies > li.lit h3 {
+  color: var(--accent);
+}
 @media (max-width: 880px) {
-  .three {
+  .studies {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 10px;
   }
-  .rs h3 {
-    margin-top: 28px;
+  .lights {
+    height: clamp(250px, 66vw, 440px);
+    margin-bottom: 8px;
+    scroll-margin-top: 84px;
+  }
+  .studies > li {
+    padding: 18px 22px 22px;
+    border-radius: 20px;
+  }
+  .studies h3 {
+    margin-top: 8px;
+  }
+  .has-lights .studies > li.lit {
+    translate: 0;
+  }
+}
+@media print {
+  .lights {
+    display: none;
   }
 }
 
@@ -3401,7 +3473,7 @@ main > .sec > .wrap {
   --soft: light-dark(#373d58, #d3d6dc);
 }
 /* Solid surfaces keep the usual softer grey. */
-.has-scene :is(.pj, .rs, .sk-row, .bar, .plate, .lightbox) {
+.has-scene :is(.pj, .studies, .sk-row, .bar, .plate, .lightbox) {
   --soft: light-dark(#545a70, #aab4c6);
 }
 /* The landscape shows in the wide gaps between sections. */
