@@ -1,11 +1,12 @@
-// Modern only: the projects as a circle of portals up in space, with a robot
-// standing on a rock below on the left, in a red cloak with a high collar,
-// looking up and choosing between them. Drag the circle, use the arrows
+// Modern only: the projects as a circle of portals up in space, with Vouchlang
+// as a robot (the same look as in the opening, js/me.js) standing on a rock
+// below on the left, in a red cloak with a high collar, looking up and
+// choosing between them. Drag the circle, use the arrows
 // (or the arrow keys) to go round it; a click on a portal opens the project's
 // full card in a window. While the circle turns, the robot casts: one hand held
-// up with two fingers bent, the other tracing a circle of sparks. The robot and the sparks are
-// drawn here from simple shapes; the robot is our own and stands for no film or
-// comic character.
+// up with two fingers bent, the other tracing a circle of sparks. Everything is
+// drawn here from simple shapes; only the idea of a cloak and a casting sign is
+// borrowed, so add no film or comic character's face, logo or art.
 //
 // The cards themselves stay in index.html (.pj). Without WebGL, or on a computer
 // too slow for 3D, they show as the usual grid. To add a project, add a card
@@ -433,48 +434,184 @@
     const ball = (r) => new T.SphereGeometry(r, 28, 20);
     const ring = (r, t) => new T.TorusGeometry(r, t, 12, 56);
 
-    // Body
+    // He is Vouchlang, the same as the figure in the opening (js/me.js): black
+    // hair swept to one side, strong brows, thin moustache, ear stud, blue
+    // shirt, navy tie and white lanyard, with robot ears and arms.
+    const skin = M('#e6b189', 0.56);
+    const hair = M('#17161a', 0.52, 0, { side: T.DoubleSide });
+    const brow = M('#1b1614', 0.75);
+    const tache = M('#5a4033', 0.85);
+    const shirt = M('#5f9ccb', 0.82, 0, { side: T.DoubleSide });
+    const navy = M('#1c2540', 0.62, 0, { side: T.DoubleSide });
+    const white = M('#f1eee8', 0.7, 0, { side: T.DoubleSide });
+    const slacks = M('#2b2c36', 0.86);
+    const leather = M('#30231b', 0.42);
+    const eyeM = M('#0d0a08', 0.06, 0.1);
+    const iris = new T.MeshBasicMaterial({ color: hex('#b9803a'), toneMapped: false });
+    const spark = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+    const ray = new T.Raycaster(), seeThru = new T.MeshBasicMaterial();
+    // A strip swept along points: w wide, t thick, tapered by shape(0..1); "out" says which way is up.
+    function strip(pts, w, t, shape, out) {
+      const c = new T.CatmullRomCurve3(pts), n = 18, m = 10, pos = [], idx = [];
+      const a = v3(), tan = v3(), up = v3(), side = v3();
+      for (let i = 0; i <= n; i++) {
+        const q0 = i / n, k = Math.max(0.02, shape(q0));
+        c.getPoint(q0, a);
+        c.getTangent(q0, tan);
+        out(a, up);
+        side.crossVectors(tan, up).normalize();
+        up.crossVectors(side, tan).normalize();
+        for (let j = 0; j < m; j++) {
+          const q = (j / m) * Math.PI * 2, x = Math.cos(q) * w * k, y = Math.sin(q) * t * Math.sqrt(k);
+          pos.push(a.x + side.x * x + up.x * y, a.y + side.y * x + up.y * y, a.z + side.z * x + up.z * y);
+          if (i < n) {
+            const b = i * m + j, d = i * m + ((j + 1) % m);
+            idx.push(b, b + m, d, d, b + m, d + m);
+          }
+        }
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      return g;
+    }
+    const ahead = (p, o) => o.set(0, 0, 1);
+    const outward = (p, o) => o.copy(p).normalize();
+    // Where a point straight in front lands on a shape.
+    const onto = (probe) => (x, y, lift = 0) => {
+      ray.set(v3(x, y, 3), v3(0, 0, -1));
+      const h = ray.intersectObject(probe)[0];
+      return v3(x, y, (h ? h.point.z : 0.1) + lift);
+    };
+
+    // Body: the shirt, with the tie and lanyard laid on it
     const prof = [[0.001, -0.62], [0.2, -0.61], [0.31, -0.5], [0.36, -0.34], [0.46, -0.1], [0.55, 0.14], [0.555, 0.3], [0.47, 0.45], [0.3, 0.54], [0.17, 0.57], [0.001, 0.575]];
     const curve = new T.CatmullRomCurve3(prof.map(([x, y]) => v3(x, y)));
-    const chest = add(new T.LatheGeometry(curve.getPoints(40).map((p) => new T.Vector2(Math.max(0.001, p.x), p.y)), 48), shell);
+    const chest = add(new T.LatheGeometry(curve.getPoints(40).map((p) => new T.Vector2(Math.max(0.001, p.x), p.y)), 48), shirt);
     chest.scale.z = 0.8;
-    const belt = add(ring(0.365, 0.03), gold, 0, -0.33);
+    const cp = new T.Mesh(chest.geometry, seeThru);
+    cp.scale.z = 0.8;
+    cp.updateMatrixWorld();
+    const onChest = onto(cp);
+    const cloth = (pts, w, t, shape, mat, lift) => add(strip(pts.map(([x, y]) => onChest(x, y, lift)), w, t, shape, ahead), mat);
+    const belt = add(ring(0.365, 0.03), leather, 0, -0.33);
     belt.rotation.x = Math.PI / 2;
     belt.scale.y = 0.82;
-    add(soft(0.36, 0.22, 0.3, 0.8), dark, 0, -0.64);
-    // A small orrery set in the chest
-    const heart = new T.Group();
-    heart.position.set(0, 0.16, 0.445);
-    heart.rotation.x = -0.12;
-    body.add(heart);
-    const dish = add(new T.CylinderGeometry(0.17, 0.17, 0.03, 40), glass, 0, 0, 0, heart);
-    dish.rotation.x = Math.PI / 2;
-    add(ring(0.17, 0.018), gold, 0, 0, 0.015, heart);
-    add(ball(0.05), glow, 0, 0, 0.03, heart);
-    const hr = add(ring(0.105, 0.007), glow, 0, 0, 0.03, heart);
-    add(ball(0.02), glow, 0.105, 0, 0, hr);
+    add(soft(0.36, 0.22, 0.3, 0.8), slacks, 0, -0.64);
+    cloth([[0, 0.5], [0, 0.3], [0, 0.05], [0, -0.26]], 0.085, 0.02, (t) => 0.5 + 0.55 * t, navy, 0.02);
+    const knot = add(soft(0.06, 0.055, 0.04, 0.75), navy, 0, 0.53, onChest(0, 0.53).z + 0.02);
+    knot.rotation.x = -0.4;
+    for (const s of [-1, 1]) cloth([[s * 0.22, 0.52], [s * 0.25, 0.32], [s * 0.18, 0.08], [s * 0.06, -0.16]], 0.019, 0.009, () => 1, white, 0.02);
+    // Shirt collar: a band round the neck and two points
+    const band = add(new T.CylinderGeometry(0.15, 0.2, 0.13, 40, 1, true, 0.35, Math.PI * 2 - 0.7), shirt, 0, 0.6, 0);
+    band.scale.z = 0.95;
+    for (const s of [-1, 1]) {
+      const sh = new T.Shape([[0, 0], [0.19, 0.045], [0.215, -0.02], [0.115, -0.2]].map(([x, y]) => new T.Vector2(x * s, y)));
+      const f = add(new T.ExtrudeGeometry(sh, { depth: 0.01, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3 }), shirt, s * 0.012, 0.62, 0.15);
+      f.rotation.set(-0.62, s * 0.5, 0);
+    }
 
     // Head
-    add(new T.CylinderGeometry(0.12, 0.15, 0.2, 24), dark, 0, 0.62);
-    const collar = add(ring(0.2, 0.032), gold, 0, 0.56);
-    collar.rotation.x = Math.PI / 2;
+    add(new T.CylinderGeometry(0.12, 0.14, 0.24, 24), dark, 0, 0.68);
     const head = new T.Group();
-    head.position.y = 1.02;
+    head.position.set(0, 1.2, 0.03);
     body.add(head);
-    add(soft(0.52, 0.41, 0.42, 0.72), shell, 0, 0, 0, head);
-    add(soft(0.43, 0.29, 0.2, 0.72), glass, 0, -0.015, 0.265, head);
-    const eyes = [-1, 1].map((s) => add(new T.CapsuleGeometry(0.047, 0.085, 6, 16), glow, s * 0.155, 0, 0.452, head));
-    const smile = add(new T.TorusGeometry(0.06, 0.011, 8, 24, Math.PI * 0.72), glow, 0, -0.105, 0.462, head);
-    smile.rotation.z = Math.PI * 1.14;
+    const FX = 0.485, FY = 0.56, FZ = 0.47;
+    // Round above, softly narrower at the chin.
+    const skull = (d, o) => {
+      const low = clamp(-d.y, 0, 1);
+      return o.set(d.x * FX * (1 - 0.06 * low * low + 0.13 * Math.exp(-Math.pow((d.y + 0.62) / 0.3, 2))), d.y * FY, d.z * FZ * (1 - 0.12 * low * low) + 0.03 * low * Math.max(0, d.z));
+    };
+    const shaped = (k = (d) => 1) => {
+      const g = new T.SphereGeometry(1, 56, 40), p = g.attributes.position, d = v3(), o = v3();
+      for (let i = 0; i < p.count; i++) {
+        skull(d.fromBufferAttribute(p, i).normalize(), o);
+        o.multiplyScalar(k(d));
+        p.setXYZ(i, o.x, o.y, o.z);
+      }
+      g.computeVertexNormals();
+      return g;
+    };
+    const hg = shaped();
+    add(hg, skin, 0, 0, 0, head);
+    const on = onto(new T.Mesh(hg, seeThru));
+    const line = (pts, w, t, shape, mat, lift = 0.004) => add(strip(pts.map(([x, y]) => on(x, y, lift)), w, t, shape, ahead), mat, 0, 0, 0, head);
+    const eyes = [-1, 1].map((s) => {
+      const g = new T.Group();
+      g.position.copy(on(s * 0.185, -0.06, -0.012));
+      g.rotation.y = s * 0.3;
+      head.add(g);
+      add(ball(1), eyeM, 0, 0, 0, g).scale.set(0.076, 0.073, 0.034);
+      const ir = add(ring(0.041, 0.0042), iris, 0, -0.004, 0.0285, g);
+      ir.scale.y = 1.06;
+      add(ball(0.0165), spark, -0.024, 0.026, 0.0325, g).scale.z = 0.4;
+      add(ball(0.007), spark, 0.024, -0.03, 0.033, g).scale.z = 0.4;
+      return g;
+    });
+    // Upper lids, brows, moustache, mouth, nose
     for (const s of [-1, 1]) {
-      const ear = add(new T.CylinderGeometry(0.155, 0.155, 0.09, 36), dark, s * 0.53, 0, 0, head);
-      ear.rotation.z = Math.PI / 2;
-      const er = add(ring(0.135, 0.022), gold, s * 0.575, 0, 0, head);
-      er.rotation.y = Math.PI / 2;
-      add(ball(0.045), glow, s * 0.575, 0, 0, head).scale.x = 0.4;
+      line([[s * 0.104, -0.036], [s * 0.145, 0.004], [s * 0.21, 0.014], [s * 0.274, -0.018]], 0.0125, 0.013, (t) => 0.5 + 0.5 * Math.sin(Math.min(1, t * 1.15) * Math.PI), brow, 0.016);
+      line([[s * 0.088, 0.083], [s * 0.15, 0.1], [s * 0.225, 0.103], [s * 0.305, 0.068]], 0.0235, 0.014, (t) => (t < 0.2 ? 0.7 + t * 1.5 : 1 - Math.pow((t - 0.2) / 0.8, 2) * 0.85), brow, 0.002);
+      line([[s * 0.008, -0.264], [s * 0.045, -0.257], [s * 0.085, -0.26], [s * 0.122, -0.271]], 0.0115, 0.0045, (t) => 0.55 + 0.45 * Math.sin(Math.min(1, t * 1.5) * Math.PI * 0.5) - Math.pow(t, 3) * 0.85, tache, 0);
     }
-    add(new T.CylinderGeometry(0.014, 0.02, 0.16, 12), gold, 0, 0.47, 0, head);
-    add(ball(0.045), glow, 0, 0.57, 0, head);
+    line([[-0.122, -0.296], [-0.068, -0.331], [0, -0.343], [0.068, -0.329], [0.126, -0.289]], 0.0088, 0.006, (t) => 0.35 + 0.65 * Math.sin(t * Math.PI), M('#a2594a', 0.6), 0.001);
+    add(ball(1), skin, 0, -0.178, on(0, -0.178).z - 0.008, head).scale.set(0.054, 0.034, 0.036);
+    // Robot ears of discs, and his ear stud
+    for (const s of [-1, 1]) {
+      const ear = add(new T.CylinderGeometry(0.112, 0.125, 0.09, 36), skin, s * 0.49, -0.09, -0.01, head);
+      ear.rotation.z = -s * Math.PI / 2;
+      const er = add(ring(0.082, 0.016), gold, s * 0.537, -0.09, -0.01, head);
+      er.rotation.y = Math.PI / 2;
+      const ei = add(new T.CylinderGeometry(0.07, 0.07, 0.02, 28), dark, s * 0.534, -0.09, -0.01, head);
+      ei.rotation.z = Math.PI / 2;
+      add(ball(0.03), glow, s * 0.545, -0.09, -0.01, head).scale.x = 0.4;
+    }
+    add(ball(0.028), M('#23246b', 0.12, 0.3), 0.515, -0.222, 0.03, head);
+    await pause();
+
+    // Hair: one full shape over the head, then broad locks laid over it, swept the same way.
+    add(
+      shaped((d) => {
+        const up = clamp((d.y + 0.15) / 0.5, 0, 1), fr = clamp(d.z, 0, 1);
+        let k = 1.035 + 0.16 * up * up * (3 - 2 * up);
+        const edge = 0.42 + 0.12 * d.x;
+        if (fr > 0.18 && d.y < edge + 0.12) k = Math.min(k, 1.19 - clamp((edge + 0.12 - d.y) / 0.2, 0, 1) * 0.3);
+        if (d.y < -0.32) k = Math.min(k, 1.035 - clamp((-0.32 - d.y) * 3, 0, 1) * 0.12);
+        if (Math.abs(d.x) > 0.6 && d.y < 0.1 && d.z > -0.3) k = Math.min(k, 1.0 + clamp((d.y + 0.22) * 0.2, -0.06, 0.05));
+        return k;
+      }),
+      hair, 0, 0, 0, head,
+    );
+    const lock = (from, to, w, t, lift, bend = 0) => {
+      const a = v3(...from).normalize(), b = v3(...to).normalize(), pts = [], o = v3(), d = v3(), side = v3().crossVectors(a, b).normalize();
+      for (let i = 0; i <= 6; i++) {
+        const q = i / 6;
+        d.copy(a).multiplyScalar(1 - q).addScaledVector(b, q).addScaledVector(side, Math.sin(q * Math.PI) * bend).normalize();
+        skull(d, o);
+        pts.push(o.clone().multiplyScalar(1.1 + lift * Math.sin(Math.PI * (0.18 + q * 0.68)) - 0.06 * Math.pow(q, 4)));
+      }
+      return add(strip(pts, w, t, (q) => (q < 0.3 ? 0.55 + q * 1.5 : 1) * Math.sqrt(1 - Math.pow(clamp((q - 0.72) / 0.28, 0, 1), 3) * 0.93), outward), hair, 0, 0, 0, head);
+    };
+    [
+      [[0.62, 0.8, 0.05], [0.9, 0.24, 0.4], 0.12, 0.1],
+      [[0.58, 0.82, 0.12], [0.74, 0.35, 0.6], 0.13, 0.12],
+      [[0.52, 0.85, 0.16], [0.54, 0.33, 0.8], 0.14, 0.13],
+      [[0.46, 0.88, 0.18], [0.31, 0.28, 0.93], 0.15, 0.14],
+      [[0.38, 0.9, 0.2], [0.08, 0.235, 0.99], 0.155, 0.145],
+      [[0.28, 0.93, 0.2], [-0.15, 0.205, 0.99], 0.155, 0.145],
+      [[0.17, 0.95, 0.18], [-0.38, 0.19, 0.92], 0.15, 0.14],
+      [[0.05, 0.95, 0.15], [-0.6, 0.18, 0.78], 0.145, 0.13],
+      [[-0.06, 0.95, 0.1], [-0.8, 0.17, 0.56], 0.135, 0.12],
+    ].forEach(([a, b, w, l], i) => lock(a, b, w, 0.05, l, -0.13 - (i % 2) * 0.015));
+    [[[0.5, 0.86, 0.2], [0.4, 0.42, 0.85]], [[0.36, 0.9, 0.22], [0.14, 0.34, 0.95]], [[0.2, 0.94, 0.22], [-0.14, 0.31, 0.95]], [[0.04, 0.95, 0.18], [-0.42, 0.3, 0.86]]].forEach(([a, b], i) => lock(a, b, 0.085, 0.032, 0.185, -0.15 + (i % 2) * 0.03));
+    for (let i = 0; i < 13; i++) {
+      const q = 0.42 + (i / 12) * (Math.PI * 2 - 1.34);
+      const x = Math.cos(q), z = -Math.sin(q);
+      if (z > 0.35) continue;
+      lock([0.1 + x * 0.3, 0.95, -0.15 + z * 0.3], [x, 0.12 - (z < -0.4 ? 0.3 : 0), z], 0.14, 0.05, 0.12, i % 2 ? 0.07 : -0.05);
+    }
+    await pause();
 
     // A tube between two points, moved every frame for the arms.
     const Y = v3(0, 1, 0), dir = v3();
@@ -497,10 +634,10 @@
     // Legs: he stands, feet a little apart
     for (const s of [-1, 1]) {
       const hip = v3(s * 0.2, -0.66, 0.02), knee = v3(s * 0.24, -1.14, 0.06), foot = v3(s * 0.27, -1.6, 0.02);
-      span(limb(0.15, 0.13, hip.distanceTo(knee) * 0.8, shell), hip, knee);
-      add(ball(0.13), gold, knee.x, knee.y, knee.z);
-      span(limb(0.12, 0.105, knee.distanceTo(foot) * 0.78, shell), knee, foot);
-      const f = add(soft(0.15, 0.085, 0.23, 0.8), dark, foot.x + s * 0.02, foot.y - 0.08, foot.z + 0.07);
+      span(limb(0.15, 0.13, hip.distanceTo(knee) * 0.8, slacks), hip, knee);
+      add(ball(0.13), slacks, knee.x, knee.y, knee.z);
+      span(limb(0.12, 0.115, knee.distanceTo(foot) * 0.78, slacks), knee, foot);
+      const f = add(soft(0.15, 0.085, 0.23, 0.8), leather, foot.x + s * 0.02, foot.y - 0.08, foot.z + 0.07);
       f.rotation.y = s * 0.14;
     }
 
@@ -530,7 +667,7 @@
     const cape = drape(0.7, 1.02, 2.05, -0.56, 0.42, 40, cloakMat, (d, e) => d > 0.95 || e < 0.05);
     cape.m.scale.z = 0.72;
     // The collar: wide at the top, narrow at the neck, gold along its rim.
-    const collar2 = drape(0.86, 0.3, 0.8, 0.98, 0.62, 32, collarMat, (d, e) => d < 0.08 || e < 0.05);
+    const collar2 = drape(0.86, 0.3, 0.8, 1.06, 0.62, 32, collarMat, (d, e) => d < 0.08 || e < 0.05);
     collar2.m.scale.z = 0.8;
     collar2.m.rotation.x = -0.12; // leaning back a little, away from his face
     // A darker lining just inside the cape.
@@ -556,10 +693,10 @@
     const UP = 0.46, FORE = 0.44;
     const arms = [-1, 1].map((s) => {
       const sh = v3(s * 0.62, 0.3, 0.02);
-      add(ball(0.185), shell, sh.x, sh.y, sh.z);
+      add(ball(0.185), shirt, sh.x, sh.y, sh.z);
       const a = {
         s, sh, el: v3(), hand: v3(s * 0.8, -0.1, 0.5), goal: v3(),
-        upper: limb(0.105, 0.09, UP * 0.72, shell),
+        upper: limb(0.115, 0.1, UP * 0.72, shirt),
         elbow: add(ball(0.105), gold),
         fore: limb(0.085, 0.11, FORE * 0.62, shell),
         cuff: add(ring(0.095, 0.022), gold),
@@ -805,7 +942,6 @@
       if (blink < -0.14) blink = 1.8 + Math.random() * 3.2;
       const lid = blink < 0 && !reduce ? 0.12 : 1;
       eyes.forEach((e) => (e.scale.y += (lid - e.scale.y) * (reduce ? 1 : 0.5)));
-      hr.rotation.z = time * 0.9;
 
       arms.forEach((a) => {
         // The arm on the project's side reaches out; the other rests with a small ring over its palm.
