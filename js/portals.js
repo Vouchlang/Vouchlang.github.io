@@ -1,8 +1,11 @@
-// Modern only: the projects as a circle of portals with a robot floating in the
-// middle, choosing between them. Drag the circle, use the arrows (or the arrow
-// keys) to go round it; a click on a portal opens the project's full card in a
-// window. The robot and the sparks are drawn here from simple shapes; the robot
-// is our own and stands for no film or comic character.
+// Modern only: the projects as a circle of portals up in space, with a robot
+// standing on a rock below on the left, in a red cloak with a high collar,
+// looking up and choosing between them. Drag the circle, use the arrows
+// (or the arrow keys) to go round it; a click on a portal opens the project's
+// full card in a window. While the circle turns, the robot casts: one hand held
+// up with two fingers bent, the other tracing a circle of sparks. The robot and the sparks are
+// drawn here from simple shapes; the robot is our own and stands for no film or
+// comic character.
 //
 // The cards themselves stay in index.html (.pj). Without WebGL, or on a computer
 // too slow for 3D, they show as the usual grid. To add a project, add a card
@@ -84,20 +87,33 @@
   }
 
   // ---------- The circle ----------
-  let W = 0, H = 0, cx = 0, cy = 0, Rx = 0, Ry = 0, R0 = 0, phone = false;
+  let W = 0, H = 0, cx = 0, cy = 0, Rx = 0, Ry = 0, R0 = 0, bx = 0, phone = false;
   let turn = 0, want = 0; // in steps: at 1, the second project is in front
   let hover = -1, flare = 0, touched = false, seen = false, busy = false;
+  let spell = 0; // 1 while the circle is moving, then fades: the robot casts
   const front = () => ((Math.round(want) % N) + N) % N;
 
   function measure() {
     W = stage.clientWidth;
     phone = W < 620;
     H = stage.clientHeight;
-    cx = W / 2;
-    cy = H * 0.5;
-    R0 = phone ? Math.min(84, W * 0.25) : Math.min(120, W * 0.125);
-    Ry = phone ? H * 0.315 : H * 0.3;
-    Rx = phone ? W / 2 - R0 * 0.76 - 6 : Math.min(W * 0.38, 410);
+    // The robot stands on the ground at the lower left; the circle of
+    // projects floats above, up in space, so he looks up at it.
+    if (phone) {
+      bx = W * 0.22;
+      cx = W * 0.54;
+      cy = H * 0.29;
+      R0 = Math.min(58, W * 0.15);
+      Rx = Math.min(W * 0.31, W - cx - R0 * 0.85 - 4);
+      Ry = H * 0.155;
+    } else {
+      bx = W * 0.15;
+      cx = W * 0.62;
+      cy = H * 0.33;
+      R0 = Math.min(100, W * 0.085);
+      Rx = Math.min(W * 0.28, 340);
+      Ry = H * 0.18;
+    }
     path.style.cssText = `width:${Rx * 2}px;height:${Ry * 2}px;left:${cx - Rx}px;top:${cy - Ry}px`;
     place();
     draw3d?.resize();
@@ -126,6 +142,7 @@
   }
   // Go to project i by the shorter way round.
   function face(i) {
+    spell = 1;
     let k = i - want;
     k -= Math.round(k / N) * N;
     want = Math.round(want + k);
@@ -134,6 +151,7 @@
   function step(n) {
     touched = true;
     hover = -1;
+    spell = 1;
     want = Math.round(want) + n;
     kick();
   }
@@ -161,7 +179,8 @@
     drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4;
     drag.t = e.timeStamp;
     drag.lx = e.clientX;
-    want = drag.from - dx / (Rx * 1.25);
+    want = drag.from - dx / (phone ? 150 : Rx * 1.25);
+    spell = 1;
     if (reduce) turn = want;
     kick();
   });
@@ -271,8 +290,11 @@
       }
     }
     flare *= Math.exp(-dt * 1.6);
+    // Casting lasts while the circle turns, and a moment after.
+    if (drag || Math.abs(want - turn) > 0.04) spell = 1;
+    else spell = Math.max(0, spell - dt * 0.7);
     place();
-    if (draw3d && !dlg.open) draw3d.frame(dt, gap);
+    if (draw3d && !dlg.open) draw3d.frame(dt, gap, spell);
     if (!reduce) raf = requestAnimationFrame(tick);
   }
 
@@ -472,14 +494,61 @@
       return m;
     };
 
-    // Legs, crossed as he floats
+    // Legs: he stands, feet a little apart
     for (const s of [-1, 1]) {
-      const hip = v3(s * 0.24, -0.66, 0.06), knee = v3(s * 0.8, -0.8, 0.34), foot = v3(-s * 0.2, -0.93 - (s > 0 ? 0.03 : 0), 0.56 + (s > 0 ? 0.1 : -0.04));
-      span(limb(0.17, 0.14, hip.distanceTo(knee) * 0.8, shell), hip, knee);
-      add(ball(0.15), gold, knee.x, knee.y, knee.z);
-      span(limb(0.13, 0.11, knee.distanceTo(foot) * 0.78, shell), knee, foot);
-      const f = add(soft(0.2, 0.1, 0.12, 0.8), dark, foot.x - s * 0.13, foot.y - 0.01, foot.z);
-      f.rotation.z = s * 0.12;
+      const hip = v3(s * 0.2, -0.66, 0.02), knee = v3(s * 0.24, -1.14, 0.06), foot = v3(s * 0.27, -1.6, 0.02);
+      span(limb(0.15, 0.13, hip.distanceTo(knee) * 0.8, shell), hip, knee);
+      add(ball(0.13), gold, knee.x, knee.y, knee.z);
+      span(limb(0.12, 0.105, knee.distanceTo(foot) * 0.78, shell), knee, foot);
+      const f = add(soft(0.15, 0.085, 0.23, 0.8), dark, foot.x + s * 0.02, foot.y - 0.08, foot.z + 0.07);
+      f.rotation.y = s * 0.14;
+    }
+
+    // The cloak: deep red, gold along its edges, hanging from the shoulders to
+    // the ankles behind him, with a high collar standing round the back of his
+    // head. It sways as he floats and flares out while he casts.
+    const cloakMat = M('#ffffff', 0.62, 0.05, { vertexColors: true });
+    const collarMat = M('#ffffff', 0.62, 0.05, { vertexColors: true, side: T.DoubleSide });
+    const RED = hex('#a3261f'), HEM = hex('#d79a3c');
+    // Part of a cone round his back, open at the front by `open` on each side.
+    // gilt(d, e): gold or not, from how far down (0 to 1) and how far from a
+    // front edge (in radians) a point is.
+    const drape = (rTop, rBot, h, y, open, segs, mat, gilt) => {
+      const g = new T.CylinderGeometry(rTop, rBot, h, segs, 18, true, Math.PI / 2 - open, Math.PI + open * 2);
+      const p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
+      const base = Float32Array.from(p.array), down = new Float32Array(n), ang = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        down[i] = (h / 2 - p.getY(i)) / h;
+        ang[i] = Math.atan2(p.getX(i), p.getZ(i));
+        const c = gilt(down[i], Math.abs(ang[i]) - (Math.PI / 2 - open)) ? HEM : RED;
+        col.set([c.r, c.g, c.b], i * 3);
+      }
+      g.setAttribute('color', new T.BufferAttribute(col, 3));
+      return { m: add(g, mat, 0, y, 0), g, base, down, ang };
+    };
+    // Gold on the hem and down the two front edges.
+    const cape = drape(0.7, 1.02, 2.05, -0.56, 0.42, 40, cloakMat, (d, e) => d > 0.95 || e < 0.05);
+    cape.m.scale.z = 0.72;
+    // The collar: wide at the top, narrow at the neck, gold along its rim.
+    const collar2 = drape(0.86, 0.3, 0.8, 0.98, 0.62, 32, collarMat, (d, e) => d < 0.08 || e < 0.05);
+    collar2.m.scale.z = 0.8;
+    collar2.m.rotation.x = -0.12; // leaning back a little, away from his face
+    // A darker lining just inside the cape.
+    const lining = new T.Mesh(cape.g, M('#3e0f0d', 0.8, 0, { side: T.BackSide }));
+    lining.scale.set(0.985, 1, 0.985);
+    cape.m.add(lining);
+    let blow = 0;
+    function sway(time, cast) {
+      blow += (cast - blow) * 0.06;
+      const p = cape.g.attributes.position, b = cape.base;
+      for (let i = 0; i < p.count; i++) {
+        const d = cape.down[i], a = cape.ang[i];
+        const w = Math.pow(d, 1.3);
+        const out = 1 + w * (0.05 * Math.sin(time * 1.7 + d * 4 + a * 2.2) + 0.32 * blow) + 0.03 * w * Math.sin(time * 3.1 - a * 5);
+        p.setXYZ(i, b[i * 3] * out, b[i * 3 + 1] + w * blow * 0.16, b[i * 3 + 2] * out);
+      }
+      p.needsUpdate = true;
+      cape.g.computeVertexNormals();
     }
 
     await pause();
@@ -497,11 +566,17 @@
         palm: new T.Group(),
       };
       add(soft(0.1, 0.115, 0.05, 0.85), dark, 0, 0.08, 0, a.palm);
+      // Each finger turns at its knuckle, so it can bend for the casting sign.
+      a.fingers = [];
       for (let k = 0; k < 4; k++) {
         const x = (k - 1.5) * 0.052;
-        const f = add(new T.CapsuleGeometry(0.023, 0.09, 4, 10), shell, x * 1.25, 0.23 - Math.abs(k - 1.4) * 0.018, 0.012, a.palm);
-        f.rotation.z = -x * 2.2;
-        f.rotation.x = 0.22;
+        const knuckle = new T.Group();
+        knuckle.position.set(x * 1.25, 0.17 - Math.abs(k - 1.4) * 0.018, 0.012);
+        knuckle.rotation.z = -x * 2.2;
+        knuckle.rotation.x = 0.22;
+        add(new T.CapsuleGeometry(0.023, 0.09, 4, 10), shell, 0, 0.06, 0, knuckle);
+        a.palm.add(knuckle);
+        a.fingers.push(knuckle);
       }
       const th = add(new T.CapsuleGeometry(0.025, 0.07, 4, 10), shell, -s * 0.125, 0.11, 0.03, a.palm);
       th.rotation.z = s * 0.8;
@@ -597,6 +672,10 @@
       a.disc2 = new T.Mesh(rimGeo, a.disc.material);
       a.disc2.scale.setScalar(0.62);
       a.disc.add(a.disc2);
+      // Sparks fly off the ring while he casts.
+      a.fly = new T.LineSegments(sparkGeo, sparkMat());
+      a.fly.frustumCulled = false;
+      a.disc.add(a.fly);
       body.add(a.disc);
     });
     // The thread of sparks: from a hand to the portal he has chosen
@@ -626,17 +705,30 @@
       a.thread.frustumCulled = false;
       scene.add(a.thread);
     });
-    // The ring he sits on
-    const seat = new T.Group();
-    seat.position.y = -1.12;
-    seat.rotation.x = -Math.PI / 2 + 0.28;
-    const seatM = rimMat();
-    [1.02, 0.78].forEach((r) => {
-      const m = new T.Mesh(rimGeo, seatM);
-      m.scale.setScalar(r);
-      seat.add(m);
-    });
-    body.add(seat);
+    // The ground he stands on: a ledge of dark rock with a few loose stones.
+    // It follows him on the page but does not turn with him.
+    const ground = new T.Group();
+    scene.add(ground);
+    const rockMat = M('#6b5f50', 0.92, 0.02, { flatShading: true });
+    const rock = (w, h, d, seed) => {
+      const g = new T.IcosahedronGeometry(1, 3), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const k = 1 + 0.16 * Math.sin(x * 5.1 + seed) * Math.cos(z * 4.3 - seed) + 0.08 * Math.sin(y * 9 + x * 7 + seed * 2);
+        // Flat on top, so the feet rest on it.
+        p.setXYZ(i, x * w * k, (y > 0 ? y * 0.25 : y) * h * k, z * d * k);
+      }
+      g.computeVertexNormals();
+      return new T.Mesh(g, rockMat);
+    };
+    const ledge = rock(1.7, 0.42, 0.95, 1.3);
+    ledge.position.set(0.05, -1.86, -0.1);
+    ground.add(ledge);
+    for (const [x, y, z, r, seed] of [[1.55, -1.96, 0.35, 0.22, 4], [-1.45, -1.98, 0.3, 0.16, 7], [1.95, -2.1, -0.2, 0.12, 9]]) {
+      const m = rock(r, r * 0.9, r, seed);
+      m.position.set(x, y, z);
+      ground.add(m);
+    }
 
     function theme() {
       const night = root.dataset.theme === 'dark';
@@ -656,8 +748,8 @@
     canvas.addEventListener('webglcontextlost', giveUp);
 
     // ---------- Every frame ----------
-    let S = 90, by = 0, scale = 1, slow = 0, count = 0, time = 3, lx = 0, ly = 0, mx = 0, my = 0, yaw = 0, pitch = 0, blink = 2, cast = 0;
-    const local = v3(), rest = v3(), world = v3();
+    let S = 90, by = 0, sp = 0, scale = 1, slow = 0, count = 0, time = 3, lx = 0, ly = 0, mx = 0, my = 0, yaw = 0, pitch = 0, blink = 2, cast = 0;
+    const local = v3(), rest = v3(), world = v3(), aim = v3(), side = v3(), loop = v3(), face3 = v3();
     function resize() {
       if (!W || !H) return;
       camera.fov = (2 * Math.atan(H / 2 / D) * 180) / Math.PI;
@@ -665,11 +757,12 @@
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 2 : 1.75) * scale);
       renderer.setSize(W, H, false);
-      S = phone ? Math.min(66, W * 0.18) : Math.min(90, H * 0.129);
-      by = H / 2 - cy;
+      S = phone ? Math.min(54, W * 0.14) : Math.min(84, H * 0.125, W * 0.07);
+      // His feet on the rock near the foot of the stage.
+      by = H / 2 - (H * (phone ? 0.93 : 0.9) - 1.78 * S);
       if (reduce) kick();
     }
-    function frame(dt, gap) {
+    function frame(dt, gap, spell = 0) {
       const f = 1 - Math.exp(-dt * 5);
       if (!reduce) time += dt;
       const ease = reduce ? 1 : f;
@@ -677,8 +770,12 @@
       const pick = hover >= 0 ? hover : front();
       cast += ((busy ? 1.5 : hover >= 0 ? 1 : 0.45) - cast) * ease;
 
-      const bob = Math.sin(time * 1.25) * 0.055;
-      body.position.set(W / 2 - cx, by + bob * S, 0);
+      const bob = 0; // he stands still on the ground
+      sp += (spell - sp) * (reduce ? 1 : 1 - Math.exp(-dt * 6));
+      const sign = sp * sp * (3 - 2 * sp);
+      body.position.set(bx - W / 2, by + bob * S, 0);
+      ground.position.copy(body.position);
+      ground.scale.setScalar(S);
       body.scale.setScalar(S);
       lx += (mx - lx) * ease;
       ly += (my - ly) * ease;
@@ -697,9 +794,9 @@
 
       // He looks at the project he is choosing, and now and then at the visitor.
       local.set((p.g.position.x - body.position.x) / S, (p.g.position.y - body.position.y) / S, p.g.position.z / S);
-      const greet = hover < 0 && Math.sin(time * 0.55) > 0.1;
+      const greet = hover < 0 && Math.sin(time * 0.55) > 0.8; // mostly he looks up at the projects
       const wy = greet ? lx * 0.8 : clamp(local.x * 0.2, -0.75, 0.75);
-      const wp = greet ? ly * 0.5 : clamp(-(local.y - 1) * 0.12, -0.34, 0.42);
+      const wp = greet ? ly * 0.5 : clamp(-(local.y - 1) * 0.12, -0.36, 0.42);
       yaw += (wy - yaw) * ease * 0.7;
       pitch += (wp - pitch) * ease * 0.7;
       head.rotation.set(pitch, yaw, -yaw * 0.12 + Math.sin(time * 0.8) * 0.025);
@@ -720,15 +817,32 @@
         world.z = Math.max(world.z, 0) * 0.5 + 0.55;
         world.sub(a.sh).setLength(0.6 + 0.24 * clamp(cast, 0, 1)).add(a.sh);
         a.goal.lerpVectors(rest, world, use);
-        a.hand.lerp(a.goal, ease * 0.9);
+        // Casting: the hand towards the projects traces quick circles in the air
+        // before it; the other is held up by the chest, palm out.
+        aim.subVectors(world, a.sh).normalize();
+        if (use > 0.5) {
+          side.set(0, 1, 0);
+          loop.set(-aim.y, aim.x, 0.35).normalize();
+          const q = time * 7.5 * a.s;
+          face3.copy(a.sh).addScaledVector(aim, 0.6).addScaledVector(side, 0.08 + Math.sin(q) * 0.15).addScaledVector(loop, Math.cos(q) * 0.15);
+        } else face3.set(a.s * 0.52, 0.16, 0.6);
+        a.goal.lerp(face3, sign);
+        a.hand.lerp(a.goal, Math.min(1, ease * (0.9 + sign * 0.8)));
         bend(a);
-        // The ring floats just past the fingers.
+        // The sign: middle and ring fingers bent, the others straight.
+        a.fingers.forEach((k, n) => (k.rotation.x = 0.22 + (n === 1 || n === 2 ? 1.9 : 0.1) * sign));
+        // The ring floats just past the fingers; while casting it turns to face
+        // the visitor and the projects, grows, and throws sparks.
         mid.subVectors(a.hand, a.el).normalize();
-        a.disc.position.copy(a.hand).addScaledVector(mid, 0.36);
-        a.disc.quaternion.setFromUnitVectors(Z, mid);
-        a.disc.rotateZ(time * 1.4 * a.s);
-        a.disc.scale.setScalar(0.2 + 0.09 * use * cast + flare * 0.08);
-        a.disc.material.uniforms.uPow.value = 0.35 + use * cast * 0.6;
+        a.disc.position.copy(a.hand).addScaledVector(mid, 0.36 - 0.08 * sign);
+        if (use > 0.5) a.disc.position.addScaledVector(aim, 0.12 * sign);
+        face3.copy(mid).lerp(loop.set(aim.x * 0.6, aim.y * 0.6, 1).normalize(), sign).normalize();
+        a.disc.quaternion.setFromUnitVectors(Z, face3);
+        a.disc.rotateZ(time * (1.4 + 4 * sign) * a.s);
+        a.disc.scale.setScalar(0.2 + 0.09 * use * cast + flare * 0.08 + sign * (use > 0.5 ? 0.6 : 0.12));
+        a.disc.material.uniforms.uPow.value = 0.35 + use * cast * 0.6 + sign * 0.5;
+        a.fly.material.uniforms.uPow.value = sign * (use > 0.5 ? 1 : 0.5);
+        a.fly.visible = sign > 0.02;
         const u = a.thread.material.uniforms;
         body.updateMatrixWorld();
         body.localToWorld(u.uA.value.copy(a.disc.position));
@@ -739,8 +853,7 @@
         u.uB.value.y += 26;
         u.uPow.value = use * clamp(cast, 0, 1.2) * 0.9;
       });
-      seat.rotation.z = time * 0.25;
-      seatM.uniforms.uPow.value = 0.25 + flare * 0.5;
+      sway(time, sign);
       renderer.render(scene, camera);
 
       // Too slow? Draw fewer pixels.

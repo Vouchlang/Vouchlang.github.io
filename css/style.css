@@ -2930,10 +2930,10 @@ main {
     font-size: 11.5px;
   }
   .demo {
-    padding: 16px;
+    padding: 12px;
   }
   .rate {
-    gap: 5px;
+    gap: 4px;
   }
   .rate button {
     min-width: 0;
@@ -3316,6 +3316,16 @@ main {
   height: var(--h, 480px);
   user-select: none;
 }
+/* A soft dark patch, so the gold rings of the space scene behind do not run
+   through the tools. */
+.orbit-sky::before {
+  content: '';
+  position: absolute;
+  inset: -4% -6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 82%, transparent) 55%, transparent);
+  pointer-events: none;
+}
 .orbit-ring {
   position: absolute;
   left: 50%;
@@ -3385,20 +3395,29 @@ main {
   padding: 0;
   list-style: none;
 }
-.orbit-key li {
+.orbit-key button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 40px;
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
+  background: none;
   font: 500 14px/1.3 Onest, Siemreap, sans-serif;
   color: var(--soft);
-  cursor: default;
+  cursor: pointer;
   transition:
     color 0.25s,
     border-color 0.25s,
     background-color 0.25s;
+}
+.orbit-key button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.orbit-key button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--c) 18%, transparent);
 }
 .orbit-key li i {
   width: 8px;
@@ -3406,7 +3425,7 @@ main {
   border-radius: 50%;
   background: var(--c);
 }
-.orbit-key li.lit {
+.orbit-key li.lit button {
   border-color: var(--c);
   color: var(--ink);
 }
@@ -3416,9 +3435,13 @@ main {
     padding: 4px 10px 4px 8px;
     font-size: 12.5px;
   }
-  .orbit-key li {
-    padding: 6px 11px;
+  .orbit-key button {
+    padding: 6px 12px;
     font-size: 13px;
+  }
+  .orbit-sky::before {
+    inset: -2% -8%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 90%, transparent) 65%, transparent);
   }
 }
 /* Class terms read as gold dates, the same as the timeline. */
@@ -3438,15 +3461,10 @@ main {
   .pj-list > .pj:nth-child(1) .art {
     padding: 24px 18px;
   }
-  /* The narrow Helpdesk tile: smaller tab labels so all four fit. */
+  /* The narrow Helpdesk tile: the four tabs sit two by two, full size. */
   .pj-list > .pj:nth-child(2) .shot-tabs {
-    gap: 4px;
-    padding: 8px;
-  }
-  .pj-list > .pj:nth-child(2) .shot-tabs button {
-    min-width: 0;
-    padding-inline: 2px;
-    font-size: 11px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3782,12 +3800,16 @@ html[lang='km'] .has-stones .stones h4 {
 }
 @media (max-width: 660px) {
   .vz-stage {
-    height: 600px;
+    height: 640px;
   }
   .vz-name {
     max-width: 180px;
     font-size: 13px;
   }
+}
+/* Up to small laptops only the front project is named, so the names at the
+   sides never run into the robot on the left. */
+@media (max-width: 960px) {
   .vz-name:not(.front, .hot) {
     opacity: 0;
   }

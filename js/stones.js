@@ -569,7 +569,9 @@
       ro.observe(o.box);
       new MutationObserver((ms) => {
         theme();
-        if (ms.some((m) => m.attributeName === 'lang')) again();
+        // Khmer letters need the Khmer font, fetched only when first asked for.
+        if (ms.some((m) => m.attributeName === 'lang'))
+          (root.lang === 'km' ? document.fonts.load('80px Siemreap', 'បច្ចុប្បន្ន') : Promise.resolve()).then(again, again);
         if (reduce) draw(0);
       }).observe(root, { attributeFilter: ['lang', 'data-theme'] });
       if (fine && !reduce)
@@ -696,6 +698,11 @@
     post.classList.remove('orrery-end');
   }
   new MutationObserver(() => root.classList.contains('has-scene') || giveUp()).observe(root, { attributeFilter: ['class'] });
+  const settled = new Promise((ok) => {
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(() => ok(), { timeout: 600 }) : setTimeout(ok, 0));
+    if (document.readyState === 'complete') idle();
+    else addEventListener('load', idle, { once: true });
+  });
   const near = new IntersectionObserver(
     (es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -705,11 +712,18 @@
       (async function go() {
         if (off) return;
         if (!window.THREE) return ++tries > 100 ? giveUp() : setTimeout(go, 120);
-        // The letters are cut in the page's own fonts, so wait for them.
+        // Carving is heavy: wait until the page has finished loading and the
+        // browser is idle, so the text and buttons are ready first.
+        await settled;
+        // The letters are cut in the page's own fonts, so wait for them
+        // (the Khmer one only when the page is in Khmer).
         const text = p.items.map((s) => s.words().text || '').join('');
         try {
           await Promise.race([
-            Promise.all([document.fonts.load('80px "Instrument Serif"', text), document.fonts.load('80px Siemreap', 'បច្ចុប្បន្ន')]),
+            Promise.all([
+              document.fonts.load('80px "Instrument Serif"', text),
+              root.lang === 'km' ? document.fonts.load('80px Siemreap', 'បច្ចុប្បន្ន') : null,
+            ]),
             new Promise((r) => setTimeout(r, 2500)),
           ]);
         } catch (e) {}
