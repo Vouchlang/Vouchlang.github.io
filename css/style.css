@@ -3690,7 +3690,8 @@ html[lang='km'] .has-stones .stones h4 {
 }
 .vz-stage {
   position: relative;
-  height: clamp(560px, 54vw, 664px);
+  /* Heading, words, circle and arrows fit on one screen when the menu jumps here. */
+  height: clamp(460px, min(54vw, 100svh - 370px), 664px);
   margin: 6px calc(clamp(0px, (100vw - 1160px) / 2, 60px) * -1) 0;
   touch-action: pan-y;
   user-select: none;
@@ -3889,7 +3890,7 @@ html[lang='km'] .has-stones .stones h4 {
   --bw: clamp(210px, 25vw, 290px);
   --bh: calc(var(--bw) * 1.407);
   position: relative;
-  min-height: calc(var(--bh) + 170px);
+  min-height: calc(var(--bh) + 120px + clamp(118px, 15vw, 196px));
 }
 .bk-word {
   position: absolute;
@@ -3915,7 +3916,8 @@ html[lang='km'] .bk-word {
   position: absolute;
   left: 0;
   right: 0;
-  top: 140px;
+  /* Low enough that the books cover only the foot of the big word. */
+  top: clamp(118px, 15vw, 196px);
   height: var(--bh);
   perspective: 1500px;
 }
@@ -4139,13 +4141,13 @@ html[lang='km'] .bk-word {
 @media (max-width: 760px) {
   .books {
     --bw: clamp(150px, 46vw, 230px);
-    min-height: calc(var(--bh) + 110px);
+    min-height: calc(var(--bh) + 60px + clamp(76px, 23vw, 150px));
   }
   .bk-word {
     font-size: clamp(88px, 28vw, 170px);
   }
   .bk-row {
-    top: 74px;
+    top: clamp(76px, 23vw, 150px);
   }
   .bk {
     transform: translate3d(calc(var(--i) * (50vw - 20px - var(--bw) * 0.47)), calc(var(--i) * var(--i) * 26px), calc(var(--i) * var(--i) * -70px)) rotate(calc(var(--i) * 8deg));

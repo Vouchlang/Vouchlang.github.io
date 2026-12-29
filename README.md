@@ -56,6 +56,7 @@ portfolio/
     ├── favicon.svg
     ├── narom-vouchlang.webp   the photo (Minimal)
     ├── me-robot.webp          a picture of the robot in js/me.js, for browsers without 3D
+    ├── preview.jpg            the card shown when the link is shared (1200 × 630)
     ├── helpdesk/     Helpdesk screenshots
     └── self-eval/    self-evaluation tool screenshots
 ```
@@ -264,6 +265,10 @@ This site is public, and so is everything in its repository. Never add:
 5. If Vouchlang wants it, add a Khmer version with an English/Khmer switch. Have Vouchlang check the Khmer before it goes live.
 6. Put the site online.
 
+## Link preview
+
+When the link is shared (Telegram, Facebook, LinkedIn, X) it shows `images/preview.jpg`, a 1200 × 630 picture of Modern's opening in dark mode, with the page title and description (the `og:` and `twitter:` tags in `index.html`). After changing the opening a lot, take the picture again. Telegram and Facebook keep old previews for a while.
+
 ## Putting it online with GitHub Pages
 
 **Live since 26 December 2026:** https://vouchlang.github.io/ (repository `Vouchlang/Vouchlang.github.io`, Pages from `main`, `/ (root)`). To update the site, commit and push to `main`; GitHub rebuilds it in about a minute.
@@ -289,4 +294,6 @@ If this README should not be public, leave it out of the repository.
 
 ## Screen sizes
 
-Checked from 320 px phones to 1920 px screens in both looks and both languages (29 December 2026): nothing scrolls sideways. The contact card puts its words above the links below 1000 px, the Copy button moves under the email on phones, and the link icons drop out at 380 px and below, so the email and GitHub address always stay on one line. Three cards on two columns let the third take the full width. On narrow phones the phone illustration, the self-evaluation demo and Modern's opening cards get smaller type and padding instead of overflowing, and the theme switch in Modern's phone menu reads as a normal sentence.
+Checked from 320 px phones to 1920 px screens in both looks and both languages (29 December 2026): nothing scrolls sideways. The contact card puts its words above the links below 1000 px, the Copy button moves under the email on phones, and the link icons drop out at 380 px and below, so the email and GitHub address always stay on one line. Three cards on two columns let the third take the full width. On narrow phones the phone illustration, the self-evaluation demo and Modern's opening cards get smaller type and padding instead of overflowing, and the theme switch in Modern's phone menu reads as a normal sentence. In Modern, the projects' circle is sized to the screen, so the heading, the circle and the arrows fit on one laptop screen (1440 × 900) after a menu jump. The class books sit low enough that the big "Year 1" above them stays readable.
+
+Speed (30 December 2026, native Chrome): the text and buttons answer after about 0.6 s on a computer and about 0.8 s on a phone slowed four times. On touch devices the 3D only starts loading after the whole page has loaded; the opening shows its picture of the robot until then.

@@ -8,6 +8,20 @@
       name="description"
       content="Narom Vouchlang is an IT lecturer and software developer at the University of South-East Asia, Cambodia."
     />
+    <!-- The card shown when the link is shared (Telegram, Facebook, LinkedIn, X) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vouchlang.github.io/" />
+    <meta property="og:title" content="Narom Vouchlang · IT lecturer and developer" />
+    <meta
+      property="og:description"
+      content="Narom Vouchlang is an IT lecturer and software developer at the University of South-East Asia, Cambodia."
+    />
+    <meta property="og:image" content="https://vouchlang.github.io/images/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The opening of Narom Vouchlang's portfolio: the name, a 3D figure of Vouchlang at a laptop, and the IT Helpdesk project card" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://vouchlang.github.io/" />
     <meta name="color-scheme" content="light dark" />
     <link
       rel="icon"
@@ -55,8 +69,10 @@
         document.write('<link rel="stylesheet" href="css/' + (l === 'minimal' ? 'minimal' : 'style') + '.css">');
         // Modern's scene is js/orrery.js, Minimal's is js/scene.js. Both need WebGL;
         // without it each look shows its flat design.
-        // Its scripts load after the page has drawn its text, so reading and the
-        // buttons never wait for them. The canvas fades in, so the wait does not show.
+        // Its scripts load after the page has drawn its text (on phones and
+        // tablets, after it has fully loaded, as they are slower), so reading
+        // and the buttons never wait for them. The canvas fades in, and the
+        // opening's picture of the robot shows until then, so the wait does not show.
         if (window.WebGLRenderingContext && window.ResizeObserver) {
           r.classList.add('has-scene');
           var load3d = function () {
@@ -67,7 +83,7 @@
               document.body.appendChild(s);
             });
           };
-          addEventListener('DOMContentLoaded', function () {
+          addEventListener(matchMedia('(pointer: coarse)').matches ? 'load' : 'DOMContentLoaded', function () {
             requestAnimationFrame(function () {
               setTimeout(function () {
                 if (window.requestIdleCallback) requestIdleCallback(load3d, { timeout: 700 });
