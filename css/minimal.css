@@ -102,7 +102,7 @@ img {
   padding-inline: clamp(20px, 5vw, 64px);
 }
 .sec {
-  --pad: clamp(80px, 11vw, 140px);
+  --pad: clamp(40px, 5vw, 64px);
   padding-block: var(--pad);
   /* A menu link lands just above the heading, not at the top of the empty space before it. */
   scroll-margin-top: calc(40px - var(--pad));
@@ -1633,7 +1633,7 @@ html:not(.js) .flow li::before {
   position: relative;
   background: var(--cbg);
   color: var(--cink);
-  padding-block: clamp(80px, 11vw, 140px) 32px;
+  padding-block: clamp(40px, 5vw, 64px) 32px;
 }
 .contact > .wrap {
   position: relative;
@@ -1945,7 +1945,7 @@ main > .sec > .wrap {
 }
 /* The landscape shows in the wide gaps between sections. */
 .has-scene .sec {
-  --pad: clamp(150px, 30vh, 320px);
+  --pad: clamp(40px, 5vw, 64px);
 }
 .has-scene .hero {
   min-height: 100svh;
@@ -1988,9 +1988,8 @@ main > .sec > .wrap {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 120vh;
-  padding-top: 40vh;
-  background: linear-gradient(transparent 45%, color-mix(in srgb, var(--bg) 55%, transparent) 75%);
+  padding-top: clamp(40px, 5vw, 64px);
+  background: linear-gradient(transparent 20%, color-mix(in srgb, var(--bg) 55%, transparent) 70%);
 }
 .has-scene .contact > .wrap {
   width: 100%;
@@ -2021,5 +2020,115 @@ main > .sec > .wrap {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--on-accent);
+  }
+}
+
+/* ---------- Small and middle screens ---------- */
+/* Three cards on two columns: the third takes the full width instead of sitting alone. */
+@media (min-width: 621px) and (max-width: 900px) {
+  :is(.stairs, .courses, .studies) > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+/* Contact: the words above the links until there is room for both side by side,
+   so the email and GitHub address never break in the middle. */
+@media (max-width: 999px) {
+  .post {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .post-to {
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+#links .v {
+  overflow-wrap: break-word;
+}
+@media (max-width: 440px) {
+  .post {
+    padding: 24px 22px;
+  }
+  /* The Copy button goes under the email, so the address keeps one line. */
+  #links li:has(.copy) {
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+  }
+  #links li:has(.copy) a {
+    flex-basis: 100%;
+    padding-bottom: 4px;
+  }
+  .copy {
+    min-height: 40px;
+    margin-left: 52px;
+  }
+  #links .v {
+    font-size: 15px;
+  }
+}
+/* A comfortable tap size for the footer link. */
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* The phone illustration and the self-evaluation demo on narrow phones. */
+@media (max-width: 400px) {
+  .ph-screen {
+    padding: 12px 10px 14px;
+  }
+  .ph-grid {
+    gap: 6px;
+  }
+  .ph-grid li {
+    padding: 10px 9px;
+    font-size: 11.5px;
+  }
+  .demo {
+    padding: 16px;
+  }
+  .rate {
+    gap: 5px;
+  }
+  .rate button {
+    min-width: 0;
+    height: 46px;
+    font-size: 16px;
+  }
+  .art {
+    padding: 10px;
+  }
+  .thumbs ul {
+    gap: 6px;
+  }
+  .thumb {
+    font-size: 11.5px;
+  }
+}
+/* The narrowest phones: the contact links drop their round icons, so the email
+   and GitHub address get the full width and stay on one line. */
+@media (max-width: 380px) {
+  #links i {
+    display: none;
+  }
+  #links a,
+  #links li:has(.copy) a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #links li:has(.copy) a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #links .v {
+    grid-area: 2 / 1;
+  }
+  #links a > svg {
+    display: block;
+    grid-area: 1 / 2 / 3;
+  }
+  #links li:has(.copy) a > svg {
+    display: none;
+  }
+  .copy {
+    margin-left: 0;
   }
 }

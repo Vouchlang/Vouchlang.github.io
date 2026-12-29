@@ -1,6 +1,6 @@
-// Modern only: experience, education, projects, classes, research and tools sit
-// in one flat row each that slides sideways (the browser's own scrolling, with
-// snap points), with arrows and a count at the top right. Swipe or use a
+// Modern only: the research cards sit in one flat row that slides sideways
+// (the browser's own scrolling, with snap points), with arrows and a count at
+// the top right. Swipe or use a
 // trackpad as usual; the Tab key scrolls a focused card into view. The arrows
 // hide when every card already fits. Without this script the cards are a grid.
 (() => {
@@ -57,7 +57,7 @@
   }
 
   document
-    .querySelectorAll('.roles, .stairs, .pj-list, .courses, .studies, .sk')
+    .querySelectorAll('.studies')
     .forEach((list) => {
       const cards = [...list.children];
       if (cards.length < 2) return;

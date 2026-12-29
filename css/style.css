@@ -104,7 +104,7 @@ img {
   padding-inline: clamp(20px, 5vw, 64px);
 }
 .sec {
-  --pad: clamp(80px, 11vw, 140px);
+  --pad: clamp(40px, 5vw, 64px);
   padding-block: var(--pad);
   /* A menu link lands just above the heading, not at the top of the empty space before it. */
   scroll-margin-top: calc(40px - var(--pad));
@@ -1632,7 +1632,7 @@ html:not(.js) .flow li::before {
   position: relative;
   background: var(--cbg);
   color: var(--cink);
-  padding-block: clamp(80px, 11vw, 140px) 32px;
+  padding-block: clamp(40px, 5vw, 64px) 32px;
 }
 .contact > .wrap {
   position: relative;
@@ -2537,11 +2537,11 @@ html[lang='km'] .hc-t {
 /* The landscape needed wide gaps to show through; the orrery sits behind a veil,
    so every section gets the same, shorter gap. */
 .has-scene .sec {
-  --pad: clamp(64px, 8vw, 112px);
+  --pad: clamp(40px, 5vw, 64px);
 }
 .has-scene .contact {
   min-height: 0;
-  padding-top: clamp(64px, 8vw, 112px);
+  padding-top: clamp(40px, 5vw, 64px);
   background: none;
 }
 /* The opening words start on the same left edge as every section below. */
@@ -2735,5 +2735,558 @@ html[lang='km'] .row-n {
   }
   .pj-list.slide {
     --w: 90%;
+  }
+}
+
+/* ---------- Small and middle screens ---------- */
+/* Three cards on two columns: the third takes the full width instead of sitting alone. */
+@media (min-width: 621px) and (max-width: 900px) {
+  :is(.stairs, .courses, .studies) > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+/* Contact: the words above the links until there is room for both side by side,
+   so the email and GitHub address never break in the middle. */
+@media (max-width: 999px) {
+  .post {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .post-to {
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+#links .v {
+  overflow-wrap: break-word;
+}
+@media (max-width: 440px) {
+  .post {
+    padding: 24px 22px;
+  }
+  /* The Copy button goes under the email, so the address keeps one line. */
+  #links li:has(.copy) {
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+  }
+  #links li:has(.copy) a {
+    flex-basis: 100%;
+    padding-bottom: 4px;
+  }
+  .copy {
+    min-height: 40px;
+    margin-left: 52px;
+  }
+  #links .v {
+    font-size: 15px;
+  }
+}
+/* A comfortable tap size for the footer link. */
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* The phone illustration and the self-evaluation demo on narrow phones. */
+@media (max-width: 400px) {
+  .ph-screen {
+    padding: 12px 10px 14px;
+  }
+  .ph-grid {
+    gap: 6px;
+  }
+  .ph-grid li {
+    padding: 10px 9px;
+    font-size: 11.5px;
+  }
+  .demo {
+    padding: 16px;
+  }
+  .rate {
+    gap: 5px;
+  }
+  .rate button {
+    min-width: 0;
+    height: 46px;
+    font-size: 16px;
+  }
+  .art {
+    padding: 10px;
+  }
+  .thumbs ul {
+    gap: 6px;
+  }
+  .thumb {
+    font-size: 11.5px;
+  }
+}
+/* Modern's opening on phones: the two facts share the width, and the floating
+   cards drop their arrow buttons (the whole card is the link) so titles have room. */
+@media (max-width: 440px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+  .facts b + span {
+    max-width: none;
+  }
+}
+@media (max-width: 560px) {
+  .hero-pic {
+    gap: 12px;
+  }
+  .hcard {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .hc-work {
+    margin-top: 32px;
+  }
+  .hc-go {
+    display: none;
+  }
+  .hc-t,
+  .hc-s,
+  .hc-me .hc-s,
+  .hc-work .hc-t {
+    padding-right: 0;
+  }
+  .hc-t {
+    font-size: 18px;
+  }
+}
+/* In the phone menu the theme switch reads as a sentence, so it fits on small screens. */
+@media (max-width: 940px) {
+  .look-btn {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .look-btn span {
+    min-width: 0;
+  }
+  .look-btn span::after {
+    font: 500 15px/1.35 Onest, Siemreap, sans-serif;
+    white-space: normal;
+  }
+}
+/* The narrowest phones: the contact links drop their round icons, so the email
+   and GitHub address get the full width and stay on one line. */
+@media (max-width: 380px) {
+  #links i {
+    display: none;
+  }
+  #links a,
+  #links li:has(.copy) a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #links li:has(.copy) a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #links .v {
+    grid-area: 2 / 1;
+  }
+  #links a > svg {
+    display: block;
+    grid-area: 1 / 2 / 3;
+  }
+  #links li:has(.copy) a > svg {
+    display: none;
+  }
+  .copy {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Richer sections (Modern) ---------- */
+/* Experience and education: two timelines side by side, a gold line with a dot
+   for each date. "Now" glows. There is no date for "Before", so the two stay
+   separate instead of being merged into one line. */
+@media (min-width: 800px) {
+  .about {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(40px, 7vw, 110px);
+  }
+  .about-text {
+    grid-column: 1 / -1;
+  }
+  .about .wide,
+  .about .wide + .wide {
+    grid-column: auto;
+    margin-top: 28px;
+  }
+}
+.about :is(.roles, .stairs) {
+  position: relative;
+  display: block;
+  padding-left: 38px;
+}
+.about :is(.roles, .stairs)::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 10px;
+  bottom: 12px;
+  width: 1px;
+  background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 12%, transparent));
+}
+.about :is(.roles > li, .stairs > li) {
+  position: relative;
+  padding: 0 0 36px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color-scheme: inherit;
+  --soft: light-dark(#5b544a, #b3aa9c);
+}
+.about :is(.roles > li, .stairs > li):last-child {
+  padding-bottom: 0;
+}
+.about :is(.roles > li, .stairs > li)::before {
+  content: '';
+  position: absolute;
+  left: -37px;
+  top: 3px;
+  width: 15px;
+  height: 15px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.about :is(.roles > li, .stairs > li).now::before {
+  background: var(--accent);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 0 22px color-mix(in srgb, var(--accent) 70%, transparent);
+  animation: now-glow 2.8s ease-in-out infinite;
+}
+@keyframes now-glow {
+  50% {
+    box-shadow:
+      0 0 0 9px color-mix(in srgb, var(--accent) 8%, transparent),
+      0 0 30px color-mix(in srgb, var(--accent) 85%, transparent);
+  }
+}
+.about :is(.yr, .year) {
+  margin: 0 0 8px;
+  font: var(--caps);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+html[lang='km'] .about :is(.yr, .year) {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.about :is(.role h4, .stairs h4) {
+  font-size: clamp(24px, 2.3vw, 31px);
+  line-height: 1.12;
+  color: var(--ink);
+}
+.about :is(.roles > li, .stairs > li) p:not(.term) {
+  margin-top: 6px;
+}
+
+/* Projects: a bento grid on wide screens. The USEA app and the homework checker
+   are wide tiles with words beside the picture; the Helpdesk and the
+   self-evaluation tool are tall tiles with the picture on top. */
+@media (min-width: 1100px) {
+  .pj-list {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .pj:nth-child(1) {
+    grid-column: 1 / 9;
+  }
+  .pj:nth-child(2) {
+    grid-column: 9 / 13;
+  }
+  .pj:nth-child(3) {
+    grid-column: 1 / 6;
+  }
+  .pj:nth-child(4) {
+    grid-column: 6 / 13;
+  }
+  .pj:is(:nth-child(2), :nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .pj:is(:nth-child(2), :nth-child(3)) .art {
+    order: -1;
+    min-height: 260px;
+  }
+  .pj:is(:nth-child(2), :nth-child(3)) .pj-text {
+    padding: 18px 16px 18px;
+  }
+  .pj .art {
+    min-height: 0;
+  }
+  .pj h3 {
+    font-size: clamp(28px, 2.3vw, 34px);
+  }
+  .pj:nth-child(1) .phone {
+    width: min(270px, 100%);
+  }
+}
+.pj {
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.5s;
+}
+@media (hover: hover) {
+  .pj:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+      0 40px 70px -40px rgb(0 0 0 / 0.55);
+  }
+}
+
+/* Classes: each name set large in the serif, one per line, with its term and
+   topics small beside it. A gold line runs under the one you point at. */
+.courses {
+  display: block;
+  border-top: 1px solid var(--line);
+}
+.courses > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 330px);
+  grid-template-areas:
+    'name term'
+    'name text';
+  column-gap: clamp(24px, 5vw, 64px);
+  align-content: start;
+  padding: clamp(22px, 3vw, 34px) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color-scheme: inherit;
+  --soft: light-dark(#5b544a, #b3aa9c);
+}
+.courses > li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.courses > li h3 {
+  grid-area: name;
+  font-size: clamp(36px, 5.4vw, 72px);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  transition:
+    color 0.4s,
+    translate 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.courses > li .term {
+  grid-area: term;
+  margin: 6px 0 8px;
+}
+.courses > li p:not(.term) {
+  grid-area: text;
+  margin: 0;
+}
+@media (hover: hover) {
+  .courses > li:hover::after {
+    transform: none;
+  }
+  .courses > li:hover h3 {
+    color: var(--accent);
+    translate: 12px 0;
+  }
+}
+@media (max-width: 760px) {
+  .courses > li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'term' 'name' 'text';
+  }
+  .courses > li h3 {
+    margin-bottom: 10px;
+    font-size: clamp(32px, 9vw, 46px);
+  }
+  .courses > li .term {
+    margin: 0 0 8px;
+  }
+}
+
+/* Tools: an orbit (js/tools-orbit.js). Each tool rides a gold ring around a
+   small sun, coloured by its group; the key below lights up a group. The plain
+   list stays in the page for screen readers. */
+.sk.has-orbit {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.orbit {
+  --g0: light-dark(#8a5a1c, #e9b765);
+  --g1: light-dark(#35607e, #8fb7d4);
+  --g2: light-dark(#56733a, #b5c98f);
+  --g3: light-dark(#9a4a2a, #e59a73);
+  --g4: light-dark(#5b544a, #efe6d6);
+}
+.orbit-sky {
+  position: relative;
+  height: var(--h, 480px);
+  user-select: none;
+}
+.orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 24px -6px color-mix(in srgb, var(--accent) 45%, transparent),
+    inset 0 0 24px -10px color-mix(in srgb, var(--accent) 40%, transparent);
+  pointer-events: none;
+}
+.orbit-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 50;
+  width: 22px;
+  height: 22px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3d8 0 30%, var(--accent) 70%);
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 0 50px 10px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.o-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px 6px 10px;
+  border: 1px solid rgb(60 48 30 / 0.12);
+  border-radius: 999px;
+  background: #f6f2ea;
+  color: #1c1915;
+  font: 500 14px/1.4 Onest, Siemreap, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 14px 28px -16px rgb(0 0 0 / 0.55);
+  will-change: transform;
+  transition:
+    opacity 0.35s,
+    filter 0.35s;
+}
+.o-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  color-scheme: dark;
+}
+[data-theme='light'] .o-chip i {
+  color-scheme: light;
+}
+.orbit[data-on] .o-chip:not(.lit) {
+  opacity: 0.18 !important;
+  filter: saturate(0.4);
+}
+.orbit-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.orbit-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 500 14px/1.3 Onest, Siemreap, sans-serif;
+  color: var(--soft);
+  cursor: default;
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    background-color 0.25s;
+}
+.orbit-key li i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.orbit-key li.lit {
+  border-color: var(--c);
+  color: var(--ink);
+}
+@media (max-width: 620px) {
+  .o-chip {
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    font-size: 12.5px;
+  }
+  .orbit-key li {
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+}
+/* Class terms read as gold dates, the same as the timeline. */
+.courses > li .term {
+  font: var(--caps);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+html[lang='km'] .courses > li .term {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+@media (min-width: 1100px) {
+  /* The wide USEA tile gives its words more room than the phone. */
+  .pj:nth-child(1) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+  .pj:nth-child(1) .nums {
+    gap: 12px 24px;
+  }
+  .pj:nth-child(1) .art {
+    padding: 24px 18px;
+  }
+  /* The narrow Helpdesk tile: smaller tab labels so all four fit. */
+  .pj:nth-child(2) .shot-tabs {
+    gap: 4px;
+    padding: 8px;
+  }
+  .pj:nth-child(2) .shot-tabs button {
+    min-width: 0;
+    padding-inline: 2px;
+    font-size: 11px;
   }
 }
