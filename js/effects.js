@@ -23,8 +23,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-// The Minimal theme uses none of this.
-if (document.documentElement.dataset.look !== 'minimal') {
+{
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -62,46 +61,7 @@ if (document.documentElement.dataset.look !== 'minimal') {
     });
   }
 
-  // Experience cards and the postcard: they tilt towards the pointer and the foil moves with it.
-  // The idea is ThreeUI's "Holo Card"; without a mouse the foil drifts slowly (CSS).
-  function tilt(card) {
-    const set = (k, v) => card.style.setProperty(k, v);
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect(),
-        a = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
-        b = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-      card.classList.add('held');
-      set('--shine-x', (a * 100).toFixed(1) + '%');
-      set('--shine-y', (b * 100).toFixed(1) + '%');
-      set('--ry', ((a - 0.5) * 13).toFixed(2) + 'deg');
-      set('--rx', ((0.5 - b) * 11).toFixed(2) + 'deg');
-    });
-    card.addEventListener('pointerleave', () => {
-      card.classList.remove('held');
-      ['--shine-x', '--shine-y', '--rx', '--ry'].forEach((k) => card.style.removeProperty(k));
-    });
-  }
-
-  // Contact: a postcard, after the one on ThreeUI's "Turun" page. It shows its
-  // picture, then turns over once to the writing. Without this it is just the writing.
-  const post = document.getElementById('post');
-  if (!reduce && 'IntersectionObserver' in window) {
-    post.classList.add('face');
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        setTimeout(() => post.classList.replace('face', 'turn'), 650);
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(post);
-    // Reached with the keyboard: turn at once, so that the links can be seen.
-    post.addEventListener('focusin', () => post.classList.replace('face', 'turn'));
-  }
-
   if (fine && !reduce) {
     dock(document.getElementById('menu'));
-    document.querySelectorAll('.role, .post-tilt').forEach(tilt);
   }
 }

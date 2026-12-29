@@ -20,15 +20,6 @@
   const anyLink = 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1';
   UI.en.alt = $('photo').alt;
 
-  // In the Minimal theme there are no books and no globe, so these names are plain text.
-  if (minimal)
-    document.querySelectorAll('.courses h3 button, .sk-row h3 button').forEach((b) => {
-      const s = document.createElement('span');
-      if (b.dataset.t) s.dataset.t = b.dataset.t;
-      s.append(...b.childNodes);
-      b.replaceWith(s);
-    });
-
   // Contact links
   function renderLinks() {
     const ul = $('links'),
@@ -157,7 +148,7 @@
 
   // Reveal on scroll
   const watched = document.querySelectorAll(
-    '.rv,.stairs,.flow,[data-count]',
+    '.rv,.flow,[data-count]',
   );
   if (hasIO) {
     const io = new IntersectionObserver(
@@ -196,7 +187,8 @@
     },
     { passive: true },
   );
-  onScroll();
+  // On the next frame, when the page is laid out anyway: reading its height now would force that work early.
+  requestAnimationFrame(onScroll);
   // The menu link of the section in the middle of the screen; none at the opening.
   const current = () => links.filter((a) => document.querySelector(a.hash).getBoundingClientRect().top < innerHeight / 2).pop();
   if (hasIO) {
@@ -250,14 +242,6 @@
       pf.style.setProperty('--my', 0);
     });
   }
-  if (fine)
-    document.querySelectorAll('.card').forEach((c) =>
-      c.addEventListener('pointermove', (e) => {
-        const r = c.getBoundingClientRect();
-        c.style.setProperty('--x', e.clientX - r.left + 'px');
-        c.style.setProperty('--y', e.clientY - r.top + 'px');
-      }),
-    );
 
   // Helpdesk screenshots: tabs, autoplay while visible, larger view
   const shotBox = $('hd'),
@@ -265,7 +249,7 @@
     shotBtns = [...shotBox.querySelectorAll('.shot-tabs button')];
   let si = 0,
     shotTimer = null,
-    picked = minimal; // Minimal: the pictures only change when asked
+    picked = false; // true once the visitor picks a picture
   const showShot = (k) => {
     si = k;
     shotImgs.forEach((im, j) => im.classList.toggle('on', j === k));
@@ -335,6 +319,23 @@
     for (; el && el !== roadMain; el = el.offsetParent) y += el.offsetTop;
     return y;
   };
+  let roadSegs = [],
+    roadKey = '';
+  // The point at length l along the road.
+  function pointAt(l) {
+    for (const g of roadSegs) {
+      if (l <= g.len || g === roadSegs[roadSegs.length - 1]) {
+        const t = g.len ? Math.min(Math.max(l / g.len, 0), 1) : 0;
+        if (g.f) {
+          const [x, y] = g.f(g.cx, g.cy, g.R, t);
+          return { x, y };
+        }
+        return { x: g.x + g.dx * t, y: g.y + g.dy * t };
+      }
+      l -= g.len;
+    }
+    return { x: 0, y: 0 };
+  }
   function lenAtY(y) {
     // y only grows along the road, so binary search the samples by y.
     let lo = 0,
@@ -349,8 +350,8 @@
     if (!a || b.y === a.y) return b.l;
     return a.l + ((y - a.y) / (b.y - a.y)) * (b.l - a.l);
   }
-  // The 3D scene (js/scene.js) has its own road; this flat one is the stand-in.
-  const flatRoad = () => !minimal && !root.classList.contains('has-scene');
+  // Minimal: the 3D scene (js/scene.js) has its own road; this flat one is the stand-in.
+  const flatRoad = () => minimal && !root.classList.contains('has-scene');
   function buildRoad() {
     if (!flatRoad()) return;
     const W = roadMain.clientWidth;
@@ -365,7 +366,21 @@
     roadTukOff = Math.max(0, (roadBand - roadTukW) / 2) * 0.9;
     const xs = [gutter / 2, W - gutter / 2];
     let side = 0,
-      d = 'M' + xs[0] + ' 0';
+      d = 'M' + xs[0] + ' 0',
+      px = xs[0],
+      py = 0;
+    // The same road as straight lines and quarter circles, to measure it here:
+    // asking the browser for points along the path is slow on a long page.
+    roadSegs = [];
+    const line = (x, y) => {
+      roadSegs.push({ x: px, y: py, dx: x - px, dy: y - py, len: Math.hypot(x - px, y - py) });
+      px = x;
+      py = y;
+    };
+    const arc = (cx, cy, R, f) => {
+      roadSegs.push({ cx, cy, R, f, len: (Math.PI * R) / 2 });
+      [px, py] = f(cx, cy, R, 1);
+    };
     for (let i = 0; wide && i < roadSecs.length - 1; i++) {
       const a = roadSecs[i].querySelector('.wrap'),
         b = roadSecs[i + 1].querySelector('.wrap');
@@ -383,32 +398,42 @@
       d += 'A' + R + ' ' + R + ' 0 0 ' + (dir > 0 ? 0 : 1) + ' ' + (from + dir * R) + ' ' + (top + R);
       d += 'L' + (to - dir * R) + ' ' + (top + R);
       d += 'A' + R + ' ' + R + ' 0 0 ' + (dir > 0 ? 1 : 0) + ' ' + to + ' ' + (top + 2 * R);
+      line(from, top);
+      // Down, then turning across; t runs 0..1 along the bend.
+      arc(from + dir * R, top, R, (cx, cy, r, t) => [cx - dir * r * Math.cos((t * Math.PI) / 2), cy + r * Math.sin((t * Math.PI) / 2)]);
+      line(to - dir * R, top + R);
+      // Across, then turning down.
+      arc(to - dir * R, top + 2 * R, R, (cx, cy, r, t) => [cx + dir * r * Math.sin((t * Math.PI) / 2), cy - r * Math.cos((t * Math.PI) / 2)]);
       side = 1 - side;
     }
     d += 'L' + xs[side] + ' ' + roadH;
+    line(xs[side], roadH);
+    const r = wide ? Math.min(6.5, roadBand * 0.26) : 3.5;
+    const ys = roadSecs
+      .map((s) => s.querySelector('h2'))
+      .filter(Boolean)
+      .map((e) => offY(e) + e.offsetHeight / 2);
+    ys.push(roadH - r - 6);
+    // Nothing moved since last time: keep the road as it is.
+    const key = d + '|' + ys.join() + '|' + roadTukW;
+    if (key === roadKey) return;
+    roadKey = key;
     road.setAttribute('viewBox', '0 0 ' + W + ' ' + roadH);
     [roadEdge, roadBase, roadLane, roadDone].forEach((p) => p.setAttribute('d', d));
     roadEdge.setAttribute('stroke-width', roadBand);
     roadBase.setAttribute('stroke-width', Math.max(roadBand - 3, 3));
-    roadLen = roadBase.getTotalLength();
+    roadLen = roadSegs.reduce((a, g) => a + g.len, 0);
     roadDone.style.strokeDasharray = roadLen + ' ' + roadLen;
     roadTable = [];
     for (let l = 0; l < roadLen; l += 4) {
-      const p = roadBase.getPointAtLength(l);
-      roadTable.push({ l, y: p.y });
+      roadTable.push({ l, y: pointAt(l).y });
     }
     roadTable.push({ l: roadLen, y: roadH });
-    // Milestones: one beside each section heading, and one where the road ends.
-    const r = wide ? Math.min(6.5, roadBand * 0.26) : 3.5;
-    const ys = roadSecs
-      .map((s) => s.querySelector('.eyebrow'))
-      .filter(Boolean)
-      .map((e) => offY(e) + e.offsetHeight / 2);
-    ys.push(roadH - r - 6);
+    // Milestones: one beside each section heading (ys, worked out above), and one where the road ends.
     roadStones.replaceChildren();
     roadMarks = ys.map((my) => {
       const l = lenAtY(my),
-        p = roadBase.getPointAtLength(l);
+        p = pointAt(l);
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       c.setAttribute('cx', p.x.toFixed(1));
       c.setAttribute('cy', p.y.toFixed(1));
@@ -434,9 +459,9 @@
   function drawRoad() {
     const l = Math.min(Math.max(roadAt, 0), roadLen);
     roadDone.style.strokeDashoffset = roadLen - l;
-    const p = roadBase.getPointAtLength(l),
-      q = roadBase.getPointAtLength(Math.min(l + 3, roadLen)),
-      o = roadBase.getPointAtLength(Math.max(l - 3, 0));
+    const p = pointAt(l),
+      q = pointAt(Math.min(l + 3, roadLen)),
+      o = pointAt(Math.max(l - 3, 0));
     const ang = Math.atan2(q.y - o.y, q.x - o.x);
     // Keep to the right-hand side of the road, as in Cambodia.
     const off = roadTukOff,
@@ -475,7 +500,9 @@
     const ro = new ResizeObserver(queueRoad);
     ro.observe(roadMain);
     roadSecs.forEach((s) => ro.observe(s));
-  } else addEventListener('resize', queueRoad);
+  }
+  // Also on window resize: js/scene.js sends one when the 3D scene gives up.
+  addEventListener('resize', queueRoad);
   if (document.fonts) document.fonts.ready.then(queueRoad);
   queueRoad();
 
@@ -485,8 +512,8 @@
   const themeBtn = $('themeBtn');
   const themeMetas = [...document.querySelectorAll('meta[name="theme-color"]')];
   const PAGE = {
-    modern: { light: '#FDF1E2', dark: '#0B1424' },
-    minimal: { light: '#FFFFFF', dark: '#0C0C0D' },
+    modern: { light: '#E9E3D8', dark: '#0D0C0A' },
+    minimal: { light: '#FDF1E2', dark: '#0B1424' },
   };
   let themeChosen = 'themeChosen' in root.dataset;
   function paintTheme(t) {
@@ -589,18 +616,19 @@
   const nodes = [...document.querySelectorAll('[data-t]')];
   const EN = new Map(nodes.map((n) => [n, n.innerHTML]));
   const langBtns = [...document.querySelectorAll('.lang button')];
+  let textLang = 'en'; // the language the texts are in now; the page is written in English
   function setLang(l, byUser) {
     L = l;
     root.lang = l;
-    nodes.forEach((n) => {
-      const v = l === 'km' ? KM[n.dataset.t] : null;
-      n.innerHTML = v ?? EN.get(n);
-    });
+    // Rewriting every text with what it already says only makes the browser lay the page out again.
+    if (l !== textLang)
+      nodes.forEach((n) => {
+        const v = l === 'km' ? KM[n.dataset.t] : null;
+        n.innerHTML = v ?? EN.get(n);
+      });
+    textLang = l;
     // Sliding buttons: the second copy of the label comes from data-label (CSS).
     document.querySelectorAll('.sl > span').forEach((n) => (n.dataset.label = n.textContent.trim()));
-    // Chapter headings show the section name in the other language at the right (CSS).
-    const other = (s) => s.replace(/<b>.*?<\/b>/, '').trim();
-    document.querySelectorAll('.eyebrow').forEach((n) => (n.dataset.other = other(l === 'km' ? EN.get(n) : KM[n.dataset.t])));
     document.title = UI[l].title;
     $('photo').alt = document.querySelector('.hero-photo').alt = UI[l].alt;
     altImgs.forEach((im) => (im.alt = l === 'km' ? im.dataset.altKm : im.dataset.altEn));

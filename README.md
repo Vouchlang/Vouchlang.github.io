@@ -34,24 +34,21 @@ portfolio/
 ├── index.html        page content (English text lives here)
 ├── README.md
 ├── css/
-│   ├── style.css     the Modern theme: colours, layout, animation
-│   └── minimal.css   the Minimal theme, loaded instead of style.css
+│   ├── style.css     the Modern theme (the orrery): colours, layout, animation
+│   └── minimal.css   the Minimal theme (the landscape), loaded instead of style.css
 ├── js/
 │   ├── contact.js    contact links (edit this to add or hide one)
 │   ├── i18n.js       Khmer text and the labels used in both languages
 │   ├── main.js       behaviour: language switch, demo, scroll effects, screenshots
-│   ├── scene.js      the 3D landscape behind the page
-│   ├── orbit.js      the turning project stage, and the window with each project's details
-│   ├── cast.js       the four 3D figures on that stage, drawn from simple shapes
-│   ├── orb.js        the turning globe of tools in the skills section
-│   ├── shelf.js      the class books that come forward and open
-│   ├── minimal.js    the project tiles and window of the Minimal theme
-│   ├── effects.js    menu dock (from ThreeUI), the tilt of the experience cards, and the postcard that turns over
+│   ├── orrery.js     Modern's 3D scene: the stone plinth, glowing rings and drifting stones
+│   ├── scene.js      Minimal's 3D scene: the Cambodian landscape and the tuk-tuk
+│   ├── effects.js    the menu dock (from ThreeUI)
+│   ├── rows.js       Modern: card lists slide sideways in a row
 │   └── vendor/
 │       └── three.min.js   Three.js r149, MIT licence, kept here so nothing loads from a CDN
 └── images/
     ├── favicon.svg
-    ├── narom-vouchlang.jpg
+    ├── narom-vouchlang.webp
     ├── helpdesk/     Helpdesk screenshots
     └── self-eval/    self-evaluation tool screenshots
 ```
@@ -162,32 +159,40 @@ Do not add skill percentages or star ratings.
 
 **Update, December 2026:** Vouchlang prefers a minimal design with some interactive animation, using only two colours: deep teal `#02343F` and cream `#F0EDCC` (light mode: cream background, teal text; dark mode: the reverse). Softer tones are mixes of those two. This replaces the colour table above. Animations must stay subtle and switch off with the reduced-motion setting.
 
-**Update, 28 December 2026:** Vouchlang asked for the concept of ThreeUI's "Kage" landing page (threeui.com): one live 3D scene behind the whole page, with a camera that travels through it as the visitor scrolls. This replaces the "heavy animation" rule and the flat road above.
+**Update, 28 December 2026 (since 29 December this is the Minimal look):** Vouchlang asked for the concept of ThreeUI's "Kage" landing page (threeui.com): one live 3D scene behind the whole page, with a camera that travels through it as the visitor scrolls. This replaces the "heavy animation" rule and the flat road above.
 
 - The scene is Cambodian, not Japanese: a country road past rice fields and sugar palms to an Angkor-style temple, a tuk-tuk to follow, and a large "សួស្តី" standing in the field. Dark theme is night with a moon and lamps; light theme is day.
 - It is all drawn in `js/scene.js` from simple shapes. No model files or pictures. Colours are in `PALETTE`. Camera stops, one per section, are in `STOPS`.
 - `js/vendor/three.min.js` (Three.js) is the only library. It is a local file, so the page still opens by double-clicking.
-- `#veil` lays the page colour over the scene where there is text, and clears in the gaps between sections. Keep text easy to read in both themes when changing it.
+- `#veil` lays the page colour over the scene where there is text, and clears in the gaps between sections. On phones (narrower than 760px) it covers more, because the text spans the whole width. Keep text easy to read in both themes when changing it.
+- The "សួស្តី" greeting belongs to the opening only: it fades out as the camera leaves it (with reduced motion it goes once the opening has scrolled half away). On phones it stands in the sky beside the main tower, clear of the palms and the rice.
 - Slow devices get fewer pixels, then no idle movement. With reduced motion the scene is one still picture. Without WebGL the earlier flat design shows (palms, road and marquee).
 - The menu dock and sliding button labels are adapted from ThreeUI Community (MIT). Keep the licence notice in `js/effects.js`.
 
-**Projects, 28 December 2026:** Vouchlang wants the projects shown as an orbit of 3D figures, in the style of a character stage (Scrolltide's "KOMA" was the example; nothing is copied from it). Each project has a figure on a turning stone stage: a student with a phone, a technician, a student with a rating board, and a robot. The robot looks like a blueprint because the homework system is still in planning; give it solid colours when it is built. The figures are made up and show no real people, and their screens are drawings. Clicking one opens its details, which are still the `.pj` cards in `index.html`. To add a project, add a card and a `.planet` button in the same order, and a figure in `js/cast.js`; the spacing is for four. Without WebGL, plain planets going round a moon show instead.
+**One card style, 29 December 2026:** Vouchlang found Modern had too many different styles and wants one standard look. Every section uses the same card (this was Modern on 29 December and is now the Minimal look; the orrery Modern keeps the same cards in its own colours): cream (`--surface`, dark `#131f33`) with a hairline border, 24px corners (`--r`) and a soft shadow, a small orange line for dates, terms and group names, a title in Unbounded and grey text. It is set once under "Cards: one style for every section" in `css/style.css`. The 3D landscape, the tuk-tuk and the opening stay behind the page.
 
-**Experience and tools, 28 December 2026:** Vouchlang asked for ThreeUI concepts here too. Experience is a set of cards that tilt and shine, after "Holo Card" and "Engraved Certificate"; the drawings on them are SVG in `index.html`. Tools are a turning globe after "Orb Gallery" and "Constellation Field", drawn by `js/orb.js`. The globe reads its names from the list next to it, so change tools only in `index.html` and `js/i18n.js`. Only the ideas come from ThreeUI, not the code.
-
-**Education and classes, 28 December 2026:** Education is three temple steps with the years carved in, after ThreeUI's "Numeral Plates". Classes are books on a shelf, after "Bookshelf" and "Bestsellers Book Showcase": the chosen book comes forward and opens on its lessons or topics. The cover drawings are our own SVG in `index.html`, not the real covers. To add a class, add a `.tome`, a word in `.words` and a row in `.courses`, all in the same order; the places on the shelf are for three.
-
-**Research, 28 December 2026:** three plain cards, each with one small isometric drawing (a survey sheet and graduation cap, speech bubbles, a seal with a tick), after ThreeUI's "Isometric Illustration". An earlier version with moving lights was too complicated for Vouchlang, so keep this section simple. The drawings are SVG in `index.html` and are not charts: do not add figures or results unless Vouchlang gives them.
-
-**Contact, 28 December 2026:** a postcard, after the contact card on ThreeUI's "Turun" page. It shows its Angkor picture, then turns over once to the message and the contact links (`js/effects.js`). With reduced motion or without JavaScript it is already turned. It is cream paper in both themes. The stamp and postmark are decoration, so keep dates and prices off them.
+- Experience, education, classes, research and tools are grids of these cards. Projects are wide cards with the words on the left and the picture on the right. The contact card has the message on the left and the links on the right.
+- These were taken out on 29 December 2026, and the scripts for them deleted: the 3D project figures on a turning stage (`js/cast.js`, `js/orbit.js`), the tilting experience cards with drawings, education as temple steps, the class books on a shelf (`js/shelf.js`), the tool globe (`js/orb.js`), the research paper notes and the turning postcard. They are in the git history. Don't bring back a different style for one section; add new things as the same card.
+- Do not add figures or results to Research unless Vouchlang gives them.
 
 **Two themes, 28 December 2026:** Vouchlang asked for a second, minimalist theme next to the first one. Both have a light and a dark mode, and the button after "Contact" in the menu switches between them. Visitors see **Modern** first; a `?look=minimal` or `?look=modern` link opens one directly.
 
-- **Modern** is everything described in this section: the 3D scene, orbit, books, globe and postcard. Its styles are `css/style.css`.
-- **Minimal** is the same content with white space, large type, soft grey panels and one orange accent (`#c2410c`, dark mode `#ff8a4c`). The photo is in the opening. Projects are four tiles that open in a window (`js/minimal.js`), and things move only when the visitor scrolls or points. No 3D scripts are downloaded. Its styles are `css/minimal.css`, which replaces `style.css` completely; the colours are at the top. A first version, plain text rows in teal and cream, looked dull to Vouchlang, so keep the pictures large and the text short.
+- **Modern** (29 December 2026, Vouchlang's choice, after ThreeUI's "Orrery" hero): an orrery behind the page, drawn in `js/orrery.js`. A worn stone plinth of two column drums with boulders round it, three glowing orbit rings with small stones riding them, and loose stones and dust drifting. The camera rises and turns a little as the visitor scrolls. Dark mode is near-black with gold light; light mode is limestone with bronze rings. Vouchlang asked for the foreground to follow the Orrery too, so: the menu is a dark dock of small tiles, each with a thin icon and a label in spaced capitals (the active one is cream); the opening has a modest Instrument Serif headline, short grey text, links drawn as a ruled line with an arrow, two real facts from the USEA app with small icons, a thin upright line beside the words, and two cream cards floating by the orrery (the portrait, linking to About, and the Helpdesk, linking to Projects) with round arrow buttons. A small caption in capitals and an upright "Scroll" cue sit at the foot, with the name very large and faint behind. The portrait is only in the opening card, so About is words only. Every section uses the same cream cards (cream in both themes) with quiet grey date and term lines. Modern-only parts carry the class `orrery-only` or sit in `.hero-pic`, and `css/minimal.css` hides them; the menu icons are `.ni`. To keep every section neat, Modern uses one gap between sections, one heading size, the opening words on the same left edge as the sections, and Tools as a single card with one row for each kind of tool (the fallback when JavaScript is off).
+
+Experience, education, projects, classes, research and tools each sit in one flat row that slides sideways (`js/rows.js`, Modern only), with arrows and a count such as 01 / 03 at the top right (Khmer digits in Khmer). It is the browser's own scrolling with snap points, so a swipe or trackpad works as usual and Tab scrolls a focused card into view; the arrows hide when every card already fits, and without JavaScript the cards stay a grid. A 3D ring of panels after ThreeUI's Noa Vale page was tried first, and Vouchlang didn't like it.
+- **Minimal** is what Modern was before (Vouchlang asked for this on 29 December 2026): the Cambodian 3D landscape and tuk-tuk (`js/scene.js`) behind the same cream cards, in the saffron and night-blue colours below. Its styles are `css/minimal.css`, which replaces `style.css` completely. The earlier Minimal design (navy tiles, project windows, `js/minimal.js`) was replaced and is in the git history.
 - The small script in the head of `index.html` picks the theme before the page is drawn. After adding something new to the page, style it in both files.
 
-**Colours, 28 December 2026:** the two-colour teal and cream palette did not suit the 3D scene, so Vouchlang asked for better colours. This replaces both colour rules above.
+**Wording, 29 December 2026:** Vouchlang wants the page to read as if a person wrote it, not AI. Headings are plain ("Things I've built", "What I teach", "Say hello"). No small labels above headings, and no numbers such as 01, 02, 03. Leave out slogans, "Now improving" status lines, code-style tags such as `teach(); build();`, and a "No cookies, no tracking" line. Keep new text short and plain, in both looks. The look follows the same idea: no gradient text, no coloured bar down the side of a card, no rainbow foil or spiral patterns, and no isometric icons. Research is three plain cards.
+
+**Speed and spacing, 29 December 2026:** both looks must be usable quickly (measured 29 December: about 0.8 s on a desktop for each; on a phone slowed four times, Modern 1.2 s and Minimal 0.9 s). Keep it that way:
+
+- The 3D scripts load after the page has drawn its text (head script in `index.html`), and `js/scene.js` and `js/orrery.js` build their scenes in steps with a pause after each. If the first steps are far too slow for this computer, they give up and the flat design shows (`tooSlow`).
+- Do not read sizes such as `scrollHeight` while the page is starting up; wait for the next frame. The flat road works out its own length instead of asking the browser.
+- A menu link lands just above the section's heading: `scroll-margin-top` on `.sec` takes back the empty space above it (`--pad`). The space between sections stays. "Say hello" is the end of the page, so it cannot scroll higher.
+- Testing tip: on an Apple chip Mac, check that Node is the arm64 build (`node -p process.arch`). An Intel build of Node makes Playwright start Chrome through Rosetta, where 3D is up to 100 times slower and the results are not what visitors see.
+
+**Colours, 28 December 2026 (now the Minimal look):** the two-colour teal and cream palette did not suit the 3D scene, so Vouchlang asked for better colours. This replaces both colour rules above.
 
 | Use | Light (sunrise) | Dark (moonlit night) |
 |---|---|---|
@@ -197,7 +202,19 @@ Do not add skill percentages or star ratings.
 | Highlight (buttons, markers) | `#b5400f` saffron | `#f7b545` lamplight |
 | Picture panels | `#1b2440` | `#22345a` |
 
-Page colours are at the top of `css/style.css`; scene colours (sandstone, rice, red-earth road, moon) are `PALETTE` in `js/scene.js`. Change the two together.
+Page colours are at the top of `css/minimal.css`; scene colours (sandstone, rice, red-earth road, moon) are `PALETTE` in `js/scene.js`. Change the two together.
+
+**Modern colours, 29 December 2026 (the orrery):**
+
+| Use | Light (limestone) | Dark (night) |
+|---|---|---|
+| Background | `#e9e3d8` | `#0d0c0a` |
+| Cards (cream in both) | `#faf7f1` | `#faf7f1` |
+| Text | `#1c1915` | `#efe6d6` |
+| Highlight (buttons, markers) | `#8a5a1c` bronze | `#e9b765` gold |
+| Menu dock | `#16140f` | `#16140f` |
+
+Page colours are at the top of `css/style.css`; scene colours (stone, ring gold, lamp, dust) are `PALETTE` in `js/orrery.js`. Change the two together.
 
 ## Information still needed
 
@@ -205,7 +222,7 @@ Ask Vouchlang for these. Until they are given, leave them off the page. Do not s
 
 - [x] Full name, in English and Khmer: Narom Vouchlang, ណារុំ វួចឡាង
 - [x] Public contact links: email, Telegram and GitHub are in. Facebook is skipped for now (Vouchlang's choice). No LinkedIn.
-- [x] Profile photo: cropped to `images/narom-vouchlang.jpg` (ID badge and the second person at the left edge cut out). Keep the original `my_pf.jpg` out of the public repository.
+- [x] Portrait: `images/narom-vouchlang.webp`, the real photo, retouched on this Mac (29 December 2026; nothing was uploaded): acne spots lifted from the colour layer only, so the skin keeps its own grain; a touch warmer and brighter; eyes and brows lightly sharpened; on a plain warm grey studio background with a soft shadow. Nothing else about the face is changed. Vouchlang found a coloured pencil sketch, a gold-lit version with a ring, a plain coloured background with a sun disc, and a flat vector cartoon unappealing, so keep it a clean, natural photo. Keep the original `my_pf.jpg` out of the public repository.
 - [x] Degrees and past work experience: education (high school 2018; Bachelor of Science in IT 2022 at USEA; Master of Science in IT at USEA now). Work: now Head of Mobile App Development and Lecturer at USEA; before, Graphic Designer at Cafe 101 (no dates given)
 - [ ] Project screenshots that are safe to show: Helpdesk done (`images/helpdesk/`: login, dashboard, assets, repairs). They were taken from a throwaway copy filled with the project's sample data, with every person renamed to "Staff Member 1", "Technician 1" and so on. Self-evaluation done (`images/self-eval/`: questions, result, lecturer setup). The tool lives as a Claude artifact, not in Documents/USEA_Teaching; the pictures were taken from a local copy with sample answers. Its test entries were removed on 26 December 2026; it now has 5 questions, with totals from 5 to 25. The homework checker is still in planning.
 - [x] Permission from USEA to show USEA Verify publicly: not given; it is still in testing, so it is off the page

@@ -7,17 +7,36 @@
 // Decoration only. Needs js/vendor/three.min.js. If WebGL is missing or fails,
 // the class "has-scene" is removed from <html> and the flat design shows.
 // With reduced motion the scene is one still picture.
+//
+// It is built in steps, with a pause after each, so the page keeps answering.
+// A computer far too slow for it (see tooSlow) gets the flat design instead.
 
-(() => {
+(async () => {
   const root = document.documentElement;
   const canvas = document.getElementById('scene');
   const giveUp = () => {
+    try {
+      renderer.forceContextLoss(); // free the graphics memory, if it was taken
+    } catch (e) {}
     root.classList.remove('has-scene');
     canvas.remove();
     dispatchEvent(new Event('resize'));
   };
   if (!root.classList.contains('has-scene')) return canvas.remove();
   if (!window.THREE) return giveUp();
+  let busy = 0,
+    steps = 0,
+    from = performance.now();
+  // Pause; true when the building is taking too long. Tested on a Mac slowed to
+  // phone speed: the first two steps take about 17 ms and all of them about 110 ms.
+  // A browser run through a translator (such as Rosetta) needs 20 to 100 times that.
+  const tooSlow = async () => {
+    busy += performance.now() - from;
+    if ((++steps === 2 && busy > 250) || busy > 700) return true;
+    await new Promise((r) => setTimeout(r, 0));
+    from = performance.now();
+    return false;
+  };
 
   const T = THREE;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,6 +48,7 @@
   } catch (e) {
     return giveUp();
   }
+  from = performance.now(); // the timing starts here: making the drawing surface waits on the graphics chip, not the processor
 
   // ---------- Colours: a moonlit night and a sunrise ----------
   // The page colours at the top of css/style.css belong to the same set.
@@ -112,6 +132,7 @@
   front.color = col.warm; // lamplight on the temple front, low sun by day
   scene.add(hemi, back, front);
 
+  if (await tooSlow()) return giveUp();
   // ---------- Sky, moon, stars ----------
   const sky = new T.Mesh(
     new T.SphereGeometry(600, 24, 16),
@@ -189,6 +210,7 @@
     scene.add(stars);
   }
 
+  if (await tooSlow()) return giveUp();
   // ---------- Ground, water, road ----------
   // The ground is laid in pieces around four pools, so the mirrored land shows there.
   const POOLS = [
@@ -238,6 +260,7 @@
     scene.add(road, new T.Mesh(merge(dashes), plain('line')));
   }
 
+  if (await tooSlow()) return giveUp();
   // ---------- Tree line and hills on the horizon ----------
   function ridge(z, height, rough, width) {
     const p = [];
@@ -253,6 +276,7 @@
   }
   land.add(new T.Mesh(merge([ridge(-262, 11, 5, 420), ridge(-320, 24, 2, 520)]), plain('tree')));
 
+  if (await tooSlow()) return giveUp();
   // ---------- Temple ----------
   // A prasat tower: tiers that shrink along a lotus-bud curve, square in plan.
   const spikes = [];
@@ -341,6 +365,7 @@
     land.add(new T.Mesh(merge(c), stone));
   }
 
+  if (await tooSlow()) return giveUp();
   // ---------- Glow of the lamps (night only) ----------
   const glows = new T.Group();
   {
@@ -357,6 +382,7 @@
     land.add(glows);
   }
 
+  if (await tooSlow()) return giveUp();
   // ---------- Sugar palms ----------
   {
     const trunk = [],
@@ -400,6 +426,7 @@
     land.add(mt, ml);
   }
 
+  if (await tooSlow()) return giveUp();
   // ---------- "Hello" in Khmer, standing in the flooded field ----------
   const word = new T.Mesh(new T.PlaneGeometry(33, 16.5), plain('word', { transparent: true, side: T.DoubleSide, fog: false, depthWrite: false }));
   word.name = 'word';
@@ -420,6 +447,7 @@
   paintWord();
   land.add(word);
 
+  if (await tooSlow()) return giveUp();
   // ---------- Rice ----------
   {
     const p = [],
@@ -482,6 +510,7 @@
     scene.add(rice);
   }
 
+  if (await tooSlow()) return giveUp();
   // ---------- Fireflies ----------
   {
     const n = small ? 70 : 150,
@@ -520,6 +549,7 @@
     scene.add(m);
   }
 
+  if (await tooSlow()) return giveUp();
   // ---------- Tuk-tuk: a motorbike pulling a covered carriage, facing the temple ----------
   const tuk = new T.Group();
   const wheels = [];
@@ -570,6 +600,7 @@
   mirror.position.y = -0.24;
   scene.add(mirror);
 
+  if (await tooSlow()) return giveUp();
   // ---------- Theme ----------
   function applyTheme() {
     const dark = root.dataset.theme === 'dark';
@@ -612,10 +643,12 @@
     const topOf = (el) => el.getBoundingClientRect().top + scrollY;
     marks = STOPS.map((s, i) => (i ? clamp(topOf(s.el), 1, end) : 0));
     marks[marks.length - 1] = end;
+    // On phones the text spans the whole width, so the scene is covered more behind it.
+    const narrow = W < 760;
     texts = STOPS.slice(1).map((s) => {
       const w = s.el.querySelector('.wrap'),
         t = topOf(w);
-      return [t, t + w.offsetHeight, s.veil];
+      return [t, t + w.offsetHeight, narrow ? s.veil + (1 - s.veil) * 0.55 : s.veil];
     });
   }
   const pos = new T.Vector3(),
@@ -639,8 +672,18 @@
     let v = 0;
     for (const [t, e, k] of texts) v = Math.max(v, k * ease(clamp((Math.min(b, e) - Math.max(a, t)) / (vh * 0.22), 0, 1)));
     if (Math.abs(v - shade) > 0.004) veil.style.opacity = shade = v;
+    // With reduced motion the picture is redrawn only when the greeting comes or goes.
+    if (reduce && hello() !== shown) still();
   }
+  // The greeting belongs to the opening: it fades out as the camera leaves it.
+  // With reduced motion it simply goes once the opening has scrolled half away.
+  let shown = -1;
+  const mirrorWord = mirror.getObjectByName('word');
+  const hello = () => (reduce ? +(scrollY < innerHeight * 0.45) : 1 - ease(clamp(prog / 0.5, 0, 1)));
   function pose(dt) {
+    shown = hello();
+    word.material.opacity = shown;
+    word.visible = mirrorWord.visible = shown > 0.004;
     const i = Math.min(STOPS.length - 2, Math.floor(prog)),
       t = ease(prog - i),
       a = STOPS[i],
@@ -679,16 +722,17 @@
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
     scene.getObjectByName('flies').material.uniforms.px.value = dpr;
-    // On tall screens the greeting is smaller and closer in, so all of it shows.
-    // On narrow wide screens it moves left until its right edge is in view.
+    // On tall screens the greeting is smaller and up in the sky beside the main
+    // tower, clear of the palms and the rice. On narrow wide screens it moves
+    // left until its right edge is in view.
     const A = W / H,
       tall = A < 0.9,
       k = clamp((1.25 - A) / 0.7, 0, 1),
       edge = Math.tan(((21 + 12.5 * k) * Math.PI) / 180) * 64 * A * (1 - 0.34 * (1 - k));
     for (const g of [land, mirror]) {
       const w = g.getObjectByName('word');
-      w.position.set(tall ? 10.6 : Math.min(17.5, edge - 9), tall ? 2.9 : 4.7, -52);
-      w.scale.setScalar(tall ? 0.6 : 1);
+      w.position.set(tall ? -9.5 : Math.min(17.5, edge - 9), tall ? 13.5 : 4.7, -52);
+      w.scale.setScalar(tall ? 0.5 : 1);
     }
     readScroll();
     still();
