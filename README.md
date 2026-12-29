@@ -32,6 +32,7 @@ Vouchlang's pronouns are not given. On the page, write in the first person ("I t
 ```text
 portfolio/
 ├── index.html        page content (English text lives here)
+├── 404.html          shown by GitHub Pages for any address that does not exist (own small style, follows the saved theme and language)
 ├── README.md
 ├── css/
 │   ├── style.css     the Modern theme (the orrery): colours, layout, animation
