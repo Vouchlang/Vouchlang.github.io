@@ -747,6 +747,7 @@
     requestAnimationFrame(frame);
     const gap = now - last;
     last = now;
+    if (window.nvStill) return; // the page is changing colour or language
     const dt = Math.min(gap / 1000, 0.05);
     const diff = goal - prog;
     const moving = Math.abs(diff) > 0.0004 || Math.abs(tmx - mx) + Math.abs(tmy - my) > 0.004;

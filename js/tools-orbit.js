@@ -102,7 +102,7 @@
     if (!seen || still.matches) return;
     const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
     last = t;
-    place(dt);
+    if (!window.nvStill) place(dt);
     raf = requestAnimationFrame(tick);
   }
   function wake() {

@@ -50,6 +50,8 @@
           try { l = localStorage.getItem('nv-look'); } catch (e) { l = null; }
         }
         r.dataset.look = l = l === 'minimal' ? l : 'modern';
+        // Just switched from the other look: start covered in the page colour (js/main.js, CSS).
+        if (history.state && history.state.switched && !matchMedia('(prefers-reduced-motion: reduce)').matches) r.dataset.arrive = '';
         document.write('<link rel="stylesheet" href="css/' + (l === 'minimal' ? 'minimal' : 'style') + '.css">');
         // Modern's scene is js/orrery.js, Minimal's is js/scene.js. Both need WebGL;
         // without it each look shows its flat design.
@@ -162,7 +164,7 @@
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6" /><path d="M10.7 18.4h2.6" /></svg
               ><span><b data-t="ua.dl">1K+</b> <span data-t="ua.n1">downloads on Google Play</span></span></li>
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z" /></svg
-              ><span><b lang="en">2</b> <span data-t="ua.n3">languages</span></span></li>
+              ><span><b data-count="2">2</b> <span data-t="ua.n3">languages</span></span></li>
           </ul>
           <div class="cta" style="--i: 4">
             <a class="btn" href="#projects"
@@ -175,12 +177,15 @@
             >
           </div>
         </div>
-        <!-- Modern only: two cards floating by the orrery. Minimal hides them. -->
+        <!-- Modern only: Vouchlang as a robot (js/me.js) and a project card, floating by the
+             orrery. Minimal hides them. -->
         <div class="hero-pic">
-          <a class="hcard hc-me" href="#about">
-            <img class="hero-photo" src="images/narom-vouchlang.webp" width="960" height="1200" alt="" />
-            <span class="hc-t" data-t="chip.lect">IT lecturer at USEA</span>
-            <span class="hc-s" lang="en">Flutter · Laravel · MySQL</span>
+          <a class="hc-me" href="#about">
+            <span class="me-fig"><img src="images/me-robot.webp" width="720" height="988" alt="" /></span>
+            <span class="me-say">
+              <span class="hc-t" data-t="chip.lect">IT lecturer at USEA</span>
+              <span class="hc-s" lang="en">Flutter&nbsp;· Laravel&nbsp;· MySQL</span>
+            </span>
             <span class="hc-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
           </a>
           <a class="hcard hc-work" href="#projects">
@@ -660,6 +665,16 @@
                     Typing in English and Khmer, Windows, Word, Excel, PowerPoint,
                     internet and email.
                   </p>
+                  <!-- Lessons: shown when a book is opened in Modern (js/books.js). -->
+                  <h4 class="lessons-h" data-t="tc.les">Lessons</h4>
+                  <ul class="lessons">
+                    <li data-t="tc.l1"><b>1</b> Getting to know computers</li>
+                    <li data-t="tc.l2"><b>2</b> Microsoft Windows</li>
+                    <li data-t="tc.l3"><b>3–8</b> Microsoft Word</li>
+                    <li data-t="tc.l4"><b>9–12</b> Microsoft Excel</li>
+                    <li data-t="tc.l5"><b>13</b> Microsoft PowerPoint</li>
+                    <li data-t="tc.l6"><b>14</b> Internet and email</li>
+                  </ul>
                 </li>
                 <li>
                   <h3 lang="en">Web App Development I</h3>
@@ -667,6 +682,14 @@
                   <p data-t="tc.c2">
                     HTML, CSS, Tailwind and the basics of SEO.
                   </p>
+                  <!-- Lessons: shown when a book is opened in Modern (js/books.js). -->
+                  <h4 class="lessons-h" data-t="tc.top">Topics</h4>
+                  <ul class="lessons">
+                    <li lang="en">HTML</li>
+                    <li lang="en">CSS</li>
+                    <li lang="en">Tailwind</li>
+                    <li data-t="tc.seo">The basics of SEO</li>
+                  </ul>
                 </li>
                 <li>
                   <h3 lang="en">Hybrid App Development</h3>
@@ -675,6 +698,16 @@
                     Building mobile apps with Flutter and Dart, from layouts and
                     widgets to state management and publishing.
                   </p>
+                  <!-- Lessons: shown when a book is opened in Modern (js/books.js). -->
+                  <h4 class="lessons-h" data-t="tc.top">Topics</h4>
+                  <ul class="lessons">
+                    <li lang="en">Flutter</li>
+                    <li lang="en">Dart</li>
+                    <li lang="en">Layouts</li>
+                    <li lang="en">Widgets</li>
+                    <li lang="en">State management</li>
+                    <li data-t="tc.pub">Publishing</li>
+                  </ul>
                 </li>
               </ul>
             </div>
@@ -756,6 +789,7 @@
     </main>
 
     <footer class="contact" id="contact">
+      <p class="wordmark orrery-only" aria-hidden="true">Vouchlang</p>
       <div class="wrap">
         <div class="post" id="post">
           <div class="post-msg">
@@ -790,5 +824,10 @@
     <script src="js/effects.js"></script>
     <script src="js/rows.js"></script>
     <script src="js/tools-orbit.js"></script>
+    <script src="js/me.js"></script>
+    <script src="js/shift.js"></script>
+    <script src="js/stones.js"></script>
+    <script src="js/portals.js"></script>
+    <script src="js/books.js"></script>
   </body>
 </html>

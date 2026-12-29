@@ -27,11 +27,51 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
-/* Theme change: the new colours spread out from the button (see js/main.js). */
+/* Light / dark and language: the old page melts into the new one (melt() in js/main.js). */
+::view-transition-group(root) {
+  animation-duration: var(--melt, 0.5s);
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
   mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: melt-in var(--melt, 0.5s) cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes melt-in {
+  from {
+    opacity: 0;
+  }
+}
+[data-swap] *,
+[data-swap] *::before,
+[data-swap] *::after {
+  transition: none !important;
+}
+/* Modern / Minimal: the page goes out to the next look's colour and comes in from it. */
+.lookfade,
+[data-arrive]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+[data-arrive]::before {
+  background: var(--bg);
+  pointer-events: none;
+  animation: melt-out 0.6s ease 3s both; /* goes by itself if the script cannot */
+}
+[data-arrive='go']::before {
+  animation: melt-out 0.6s ease both;
+}
+@keyframes melt-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 * {
   box-sizing: border-box;
@@ -2131,4 +2171,11 @@ main > .sec > .wrap {
   .copy {
     margin-left: 0;
   }
+}
+
+/* The lesson lists belong to Modern's books (js/books.js); here the short line of
+   topics says the same. */
+.lessons,
+.lessons-h {
+  display: none;
 }

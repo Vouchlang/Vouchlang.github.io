@@ -516,8 +516,37 @@
     minimal: { light: '#FDF1E2', dark: '#0B1424' },
   };
   let themeChosen = 'themeChosen' in root.dataset;
+  // One smooth change for light / dark and for the language: the page as it was stays
+  // up while everything is changed behind it, and then melts into the new one. The 3D
+  // parts hold still for that half second (window.nvStill), so nothing stutters.
+  let melting = null;
+  // Given a ring (js/shift.js, Modern's light / dark), the new page comes through that instead.
+  function melt(change, ms, ring) {
+    if (reduce || !document.startViewTransition || document.hidden) return change();
+    root.style.setProperty('--melt', ms + 'ms');
+    window.nvMelt = true; // heavy work waits until this is over
+    window.nvShift?.end();
+    const toLight = root.dataset.theme === 'dark';
+    const vt = (melting = document.startViewTransition(() => {
+      root.dataset.swap = ''; // no colour change of its own on any button or link meanwhile (CSS)
+      change();
+      ring?.mount(toLight);
+      void document.body.offsetWidth;
+      delete root.dataset.swap;
+    }));
+    if (ring) vt.ready.then(() => ring.play(toLight), () => {});
+    // Two pictures first, so each 3D part has drawn itself in the new colours.
+    vt.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => melting === vt && (window.nvStill = true))), () => {});
+    const done = () => {
+      if (melting !== vt) return;
+      melting = null;
+      ring?.end();
+      window.nvStill = window.nvMelt = false;
+    };
+    vt.finished.then(done, done);
+  }
   function paintTheme(t) {
-    root.dataset.theme = t;
+    if (root.dataset.theme !== t) root.dataset.theme = t; // the 3D parts listen for this
     themeMetas.forEach((m) => (m.content = PAGE[root.dataset.look][t]));
     themeBtn.setAttribute('aria-label', UI[L][t === 'dark' ? 'toLight' : 'toDark']);
   }
@@ -535,21 +564,11 @@
         history.replaceState(null, '', u);
       }
     } catch (e) {}
-    if (reduce || !document.startViewTransition) return paintTheme(t);
-    // The new colours grow out of the button as a circle.
-    const r = themeBtn.getBoundingClientRect();
-    const x = r.left + r.width / 2,
-      y = r.top + r.height / 2;
-    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    document.startViewTransition(() => paintTheme(t)).ready.then(() =>
-      root.animate(
-        { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + end + 'px at ' + x + 'px ' + y + 'px)'] },
-        { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' },
-      ),
-    );
+    const ring = window.nvShift?.ready() ? window.nvShift : null;
+    melt(() => paintTheme(t), ring ? ring.time : 560, ring);
   };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    if (!themeChosen) paintTheme(e.matches ? 'dark' : 'light');
+    if (!themeChosen) melt(() => paintTheme(e.matches ? 'dark' : 'light'), 560);
   });
 
   // Modern or Minimal. The choice is saved in the visitor's own browser
@@ -575,8 +594,25 @@
     const here = current();
     u.hash = here ? here.hash : '';
     history.replaceState({ switched: true }, '', u);
-    location.reload();
+    if (reduce) return location.reload();
+    // The page melts into the next look's page colour, loads behind it, and appears again.
+    const f = document.createElement('div');
+    f.className = 'lookfade';
+    f.style.background = PAGE[nextLook][root.dataset.theme];
+    root.append(f);
+    window.nvStill = true;
+    f.animate({ opacity: [0, 1] }, { duration: 300, easing: 'ease-in-out', fill: 'forwards' });
+    setTimeout(() => location.reload(), 320);
   };
+  // Fetch the other look's files as soon as the pointer is on the button.
+  lookBtn.addEventListener('pointerenter', () => {
+    for (const h of nextLook === 'minimal' ? ['css/minimal.css', 'js/scene.js'] : ['css/style.css', 'js/orrery.js']) {
+      const p = document.createElement('link');
+      p.rel = 'prefetch';
+      p.href = h;
+      document.head.append(p);
+    }
+  }, { once: true });
   // After a switch: go to the same section once everything has its final height.
   // The browser may only keep the place itself again when the page is left, or it
   // would jump back to the old place now.
@@ -588,6 +624,13 @@
     addEventListener('load', () => {
       go();
       if (document.fonts) document.fonts.ready.then(go);
+      // Show the page once its 3D scene is there, or soon without it (the scene fades in by itself).
+      const scene = $('scene'), t0 = performance.now();
+      (function show() {
+        if (scene && root.classList.contains('has-scene') && !scene.classList.contains('on') && performance.now() - t0 < 160) return setTimeout(show, 40);
+        root.dataset.arrive = 'go';
+        setTimeout(() => delete root.dataset.arrive, 800);
+      })();
     });
   }
 
@@ -630,7 +673,7 @@
     // Sliding buttons: the second copy of the label comes from data-label (CSS).
     document.querySelectorAll('.sl > span').forEach((n) => (n.dataset.label = n.textContent.trim()));
     document.title = UI[l].title;
-    $('photo').alt = document.querySelector('.hero-photo').alt = UI[l].alt;
+    $('photo').alt = UI[l].alt;
     altImgs.forEach((im) => (im.alt = l === 'km' ? im.dataset.altKm : im.dataset.altEn));
     $('shotOpen').setAttribute('aria-label', UI[l].zoom);
     shotBox.querySelector('.shot-tabs').setAttribute('aria-label', UI[l].screens);
@@ -658,17 +701,20 @@
           : u.searchParams.delete('lang');
         history.replaceState(null, '', u);
       } catch (e) {}
-      if (!reduce)
-        document.body.animate([{ opacity: 0.35 }, { opacity: 1 }], {
-          duration: 450,
-          easing: 'ease-out',
-        });
     }
   }
   langBtns.forEach(
     (b) =>
       (b.onclick = () => {
-        if (b.dataset.lang !== L) setLang(b.dataset.lang, true);
+        if (b.dataset.lang === L) return;
+        langBtns.forEach((x) => x.setAttribute('aria-pressed', x === b)); // the button answers at once
+        // Khmer lines are taller: keep what the visitor is reading at the same height.
+        const mark = scrollY > 200 && nodes.find((n) => n.offsetHeight && n.closest('main') && n.getBoundingClientRect().top > 90);
+        melt(() => {
+          const y = mark && mark.getBoundingClientRect().top;
+          setLang(b.dataset.lang, true);
+          if (mark) scrollBy({ top: mark.getBoundingClientRect().top - y, behavior: 'instant' });
+        }, 360);
       }),
   );
   const asked = new URLSearchParams(location.search).get('lang');

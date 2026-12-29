@@ -310,7 +310,6 @@
     for (const l of [lamp, sun, rim]) l.color.copy(col.lamp);
     for (const m of additive) {
       m.blending = dark ? T.AdditiveBlending : T.NormalBlending;
-      m.needsUpdate = true;
     }
     lineMats[0].opacity = dark ? 0.95 : 0.85;
     lineMats[1].opacity = dark ? 0.5 : 0.5;
@@ -335,12 +334,16 @@
     tmy = 0,
     side = 0;
   const veil = document.getElementById('veil');
+  const closing = document.getElementById('contact');
+  let endGoal = 0,
+    end = 0; // 1 when the contact section fills the window: the opening's view comes back
   let shade = -1;
   function readScroll() {
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     goal = clamp(scrollY / max, 0, 1);
     // The page colour comes over the scene once the opening has gone, so the text stays easy to read.
-    const v = +(0.62 * clamp(scrollY / (innerHeight * 0.8), 0, 1)).toFixed(3);
+    endGoal = clamp((innerHeight * 0.9 - closing.getBoundingClientRect().top) / (innerHeight * 0.75), 0, 1);
+    const v = +(0.62 * clamp(scrollY / (innerHeight * 0.8), 0, 1) * (1 - endGoal * (side ? 0.85 : 0.35))).toFixed(3);
     if (v !== shade) veil.style.opacity = shade = v;
   }
   const aim = new T.Vector3(),
@@ -350,9 +353,12 @@
   function pose(dt, t) {
     const p = reduce ? 0 : prog;
     const turn = p * 1.1 + mx * 0.06;
-    const dist = 23 + p * 5 + (W / H < 0.9 ? 12 : 0);
-    camera.position.set(side + Math.sin(turn) * dist, 0.6 + p * 7 + my * 0.6, Math.cos(turn) * dist);
-    aim.set(side, -0.6 + p * 1.5, 0);
+    const e = reduce ? 0 : fade(end);
+    const dist = 23 + p * 5 * (1 - e) + (W / H < 0.9 ? 12 : 0);
+    camera.position.set(side + Math.sin(turn) * dist, 0.6 + p * 7 * (1 - e * 0.94) + my * 0.6, Math.cos(turn) * dist);
+    aim.set(side, -0.6 + p * 1.5 * (1 - e), 0);
+    // The camera looks from the side here, so its own right is used to keep the orrery beside the words.
+    if (e && side) camera.position.x += side * (Math.cos(turn) - 1) * e, camera.position.z -= side * Math.sin(turn) * e, aim.x += side * (Math.cos(turn) - 1) * e, aim.z -= side * Math.sin(turn) * e;
     camera.lookAt(aim);
     if (!dt) return;
     for (const s of spinners) s.g.rotation.y += s.speed * dt;
@@ -394,7 +400,8 @@
     pose(0, 0);
     renderer.render(scene, camera);
   }
-  let last = 0,
+  let burst = 0, // after light / dark the rings turn fast and slow down again
+    last = 0,
     clock = 0,
     slow = 0,
     count = 0;
@@ -402,12 +409,15 @@
     requestAnimationFrame(frame);
     const gap = now - last;
     last = now;
+    if (window.nvStill) return; // the page is changing colour or language
     const dt = Math.min(gap / 1000, 0.05);
+    burst *= Math.exp(-dt * 1.5);
     clock += dt;
     prog += (goal - prog) * (1 - Math.exp(-dt * 4));
+    end += (endGoal - end) * (1 - Math.exp(-dt * 4));
     mx += (tmx - mx) * (1 - Math.exp(-dt * 3));
     my += (tmy - my) * (1 - Math.exp(-dt * 3));
-    pose(dt, clock);
+    pose(dt * (1 + burst * 9), clock);
     renderer.render(scene, camera);
     // Too slow? Draw fewer pixels.
     if (gap < 400 && scale > 0.55) {
@@ -432,6 +442,7 @@
   new MutationObserver(() => {
     applyTheme();
     still();
+    burst = 1;
   }).observe(root, { attributeFilter: ['data-theme'] });
   canvas.addEventListener('webglcontextlost', giveUp);
   if (reduce) return;
