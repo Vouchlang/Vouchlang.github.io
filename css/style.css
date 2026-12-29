@@ -2101,7 +2101,7 @@ main > .sec > .wrap {
 :root {
   --r: 26px;
   --card-shadow: 0 40px 70px -42px var(--shadow);
-  --caps: 600 11px/1.2 Onest, Siemreap, sans-serif;
+  --label: 500 13.5px/1.25 Onest, Siemreap, sans-serif;
 }
 
 /* Cards: cream paper in both themes, so everything inside uses the light colours. */
@@ -2180,9 +2180,7 @@ main > .sec > .wrap {
   border-radius: 11px;
   background: rgb(239 230 214 / calc(0.035 + var(--m) * 0.05));
   transform: none;
-  font: var(--caps);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: var(--label);
   color: rgb(239 230 214 / 0.6);
 }
 #menu a:hover {
@@ -2202,10 +2200,6 @@ main > .sec > .wrap {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-html[lang='km'] #menu a {
-  font-size: 13.5px;
-  letter-spacing: 0;
-}
 .look-btn,
 .theme-btn,
 .lang {
@@ -2216,13 +2210,7 @@ html[lang='km'] #menu a {
 }
 .look-btn {
   margin-left: 0;
-  font: var(--caps);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-html[lang='km'] .look-btn {
-  font-size: 13.5px;
-  letter-spacing: 0;
+  font: var(--label);
 }
 .theme-btn {
   width: 42px;
@@ -2557,9 +2545,7 @@ html[lang='km'] h1 {
   z-index: 1;
   bottom: 30px;
   margin: 0;
-  font: var(--caps);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: var(--label);
   color: var(--soft);
 }
 .hero-where {
@@ -2579,10 +2565,6 @@ html[lang='km'] h1 {
   width: 1px;
   height: 46px;
   background: linear-gradient(var(--soft), transparent);
-}
-html[lang='km'] :is(.hero-where, .scroll-cue) {
-  font-size: 12.5px;
-  letter-spacing: 0;
 }
 /* The place line at the foot is enough; an upright "Scroll" stood in the stones. */
 .scroll-cue {
@@ -2830,15 +2812,11 @@ main {
   margin: 0 8px 0 0;
   font: 500 13px/1 Onest, Siemreap, sans-serif;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.14em;
   color: var(--soft);
 }
 .row-n b {
   font-weight: 600;
   color: var(--ink);
-}
-html[lang='km'] .row-n {
-  letter-spacing: 0.04em;
 }
 .row-btn {
   display: grid;
@@ -3056,8 +3034,6 @@ html[lang='km'] .row-n {
     justify-content: flex-start;
     gap: 10px;
     padding: 10px 14px;
-    letter-spacing: 0;
-    text-transform: none;
   }
   .look-btn span {
     min-width: 0;
@@ -3168,15 +3144,9 @@ html[lang='km'] .row-n {
 }
 .about :is(.yr, .year) {
   margin: 0 0 8px;
-  font: var(--caps);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font: var(--label);
+  font-weight: 600;
   color: var(--accent);
-}
-html[lang='km'] .about :is(.yr, .year) {
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
 }
 .about :is(.role h4, .stairs h4) {
   font-size: clamp(24px, 2.3vw, 31px);
@@ -3453,15 +3423,9 @@ html[lang='km'] .about :is(.yr, .year) {
 }
 /* Class terms read as gold dates, the same as the timeline. */
 .courses > li .term {
-  font: var(--caps);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font: var(--label);
+  font-weight: 600;
   color: var(--accent);
-}
-html[lang='km'] .courses > li .term {
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
 }
 @media (min-width: 1100px) {
   /* The wide USEA tile gives its words more room than the phone. */
@@ -3494,9 +3458,6 @@ html[lang='km'] .courses > li .term {
 .lessons,
 .lessons-h {
   display: none;
-}
-:root {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 -.24'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .st-cv {
   position: absolute;
@@ -4000,13 +3961,6 @@ html[lang='km'] .bk-word {
   transform-origin: left;
   transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
-}
-.bk-cover::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--grain);
-  opacity: 0.4;
 }
 .bk-cover svg {
   position: absolute;
