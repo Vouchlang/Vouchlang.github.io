@@ -131,6 +131,22 @@ ol {
 img {
   max-width: 100%;
 }
+/* For screen readers only. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* No wait for a double tap on links and buttons, and a quiet tint when one is touched. */
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 22%, transparent);
+}
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -512,14 +528,18 @@ html[lang='km'] .knob {
   }
 }
 @media (max-width: 400px) {
+  /* Out of sight, but still the link's name for screen readers. */
   .bn {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
 /* ---------- Hero ---------- */
 .hero-pic,
-.wordmark,
 .orrery-only,
 #menu .ni {
   display: none;
@@ -1345,7 +1365,53 @@ h1 {
   from { width: 0; }
   to { width: 100%; }
 }
+/* Pause and play for the pictures, on the window's bar. */
+.shots {
+  position: relative;
+}
+.shot-play {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+}
+/* On narrow phones the title needs the room of the three dots. */
+@media (max-width: 400px) {
+  .shots .win-bar i {
+    display: none;
+  }
+  .shots .win-bar span {
+    margin-left: 0;
+  }
+}
+.shot-play:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+}
+.shot-play svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shot-play:not(.off) .pl,
+.shot-play.off .pa {
+  display: none;
+}
 .lightbox {
+  overscroll-behavior: contain;
   width: fit-content;
   max-width: 94vw;
   padding: 0;
@@ -1855,10 +1921,10 @@ html:not(.js) .flow li::before {
 /* ---------- Road ---------- */
 /* A road down the page margins, crossing sides only in the gaps between sections.
    js/main.js builds the path; the travelled line and the car follow the scroll. */
-main {
+.sects {
   position: relative;
 }
-main > .sec > .wrap {
+.sects > .sec > .wrap {
   position: relative;
   z-index: 1;
 }

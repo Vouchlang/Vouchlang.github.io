@@ -31,14 +31,14 @@
   const tile = (x, y, f) => `<rect x="${x}" y="${y}" width="19" height="19" rx="5" ${F(f)}/>`;
   const far = `<g class="far" ${S('mid', 1)} opacity=".45"><ellipse cx="100" cy="112" rx="104" ry="40" transform="rotate(-14 100 112)"/><ellipse cx="100" cy="112" rx="78" ry="27" transform="rotate(-14 100 112)"/></g>`;
   const WORLDS = [
-    // USEA app: a phone with its menu
-    `<g class="near"><g transform="rotate(-8 100 100)"><rect x="63" y="28" width="74" height="146" rx="14" ${F('deep')}/><rect x="67.5" y="32.5" width="65" height="137" rx="10" ${F('paper')}/><path d="M77.5 32.500h45a10 10 0 0 1 10 10v24h-65v-24a10 10 0 0 1 10-10z" style="fill:#3a3024"/><circle cx="81" cy="50" r="6.5" style="fill:#e9b765"/><path d="M93 47h28M93 54h17" style="fill:none;stroke:#f6f2ea;stroke-width:3;stroke-linecap:round"/><g style="--mid:#cbb48a;--gold:#b9812f;--deep:#3a3024">${tile(76, 76, 'gold')}${tile(105, 76, 'mid')}${tile(76, 103, 'mid')}${tile(105, 103, 'deep')}${tile(76, 130, 'deep')}${tile(105, 130, 'gold')}</g></g></g>`,
+    // USEA app: its menu, on a phone (the picture is of the card in index.html)
+    `<g class="near"><g transform="rotate(-7 100 100)"><rect x="59" y="24" width="82" height="152" rx="14" ${F('deep')}/><svg x="62.5" y="27.5" width="75" height="145" viewBox="0 0 75 145"><clipPath id="vz-ph"><rect width="75" height="145" rx="11"/></clipPath><g clip-path="url(#vz-ph)"><rect width="75" height="145" style="fill:#e8e2d6"/><image href="images/projects/app-menu.webp" y="3.6" width="75" height="137.7"/></g></svg></g></g>`,
     // Helpdesk: a real screen (sample data) on a laptop
     `<g class="near"><rect x="32" y="60" width="136" height="90" rx="7" ${F('deep')}/><image href="images/helpdesk/dashboard.webp" x="37" y="65" width="126" height="80" preserveAspectRatio="xMidYMid slice"/><path d="M20 150h160l-7 9H27z" ${F('mid')}/><path d="M84 150h32l-3 4H87z" ${F('deep')} opacity=".5"/></g>`,
-    // Self-evaluation: a real result page and the 1 to 5 scale
-    `<g class="near"><g transform="rotate(5 100 86)"><rect x="55" y="22" width="90" height="116" rx="6" style="fill:#fff"/><image href="images/self-eval/result.webp" x="59" y="26" width="82" height="108" preserveAspectRatio="xMidYMin slice"/></g>${[0, 1, 2, 3, 4].map((k) => `<circle cx="${44 + k * 28}" cy="152" r="12" ${F(k === 3 ? 'gold' : 'paper')}/>`).join('')}<path d="M122.5 152l4 4 7-8" style="fill:none;stroke:#1c1915;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"/></g>`,
-    // Homework checker: still a plan, so it is drawn in outline
-    `<g class="near"><path d="M58 40h52l14 14v74" ${S('mid', 2.4)} stroke-dasharray="7 6"/><path d="M44 54h52l14 14v80H44z" ${S('gold', 2.6)} stroke-dasharray="7 6"/><path d="M57 84h38M57 99h40M57 114h26" ${S('gold', 2.6)}/><circle cx="130" cy="122" r="27" ${F('d0')}/><circle cx="130" cy="122" r="27" ${S('gold', 3)}/><path d="M150 142l20 20" ${S('gold', 6)}/><path d="M118 122l9 9 16-17" ${S('gold', 4)}/></g>`,
+    // Self-evaluation: a real result page (sample data)
+    `<g class="near"><g transform="rotate(5 100 100)"><rect x="44" y="25" width="112" height="150" rx="7" style="fill:#fff"/><image href="images/self-eval/result.webp" x="49" y="30" width="102" height="140" preserveAspectRatio="xMidYMin slice"/></g></g>`,
+    // Homework checker: still a plan, so a sheet with its steps
+    `<g class="near"><g transform="rotate(-4 100 100)"><rect x="41" y="24" width="118" height="152" rx="9" style="fill:#e6e0d3"/><image href="images/projects/homework-steps.webp" x="48" y="31" width="104" height="138" preserveAspectRatio="xMidYMin slice"/></g></g>`,
   ].map((art) => far + art);
 
   // ---------- The page parts ----------
@@ -91,6 +91,7 @@
   let W = 0, H = 0, cx = 0, cy = 0, Rx = 0, Ry = 0, R0 = 0, bx = 0, phone = false;
   let turn = 0, want = 0; // in steps: at 1, the second project is in front
   let hover = -1, flare = 0, touched = false, seen = false, busy = false;
+  let off = false; // true once the 3D has given up
   let spell = 0; // 1 while the circle is moving, then fades: the robot casts
   const front = () => ((Math.round(want) % N) + N) % N;
 
@@ -227,6 +228,7 @@
   let now = -1;
   function open(i) {
     if (busy || dlg.open) return;
+    nvHash(cards[i].id);
     touched = busy = true;
     hover = -1;
     const far = Math.abs(((i - turn) % N + N + N / 2) % N - N / 2);
@@ -254,13 +256,31 @@
     dlg.animate([{ clipPath: `circle(${d.r}px ${at})`, opacity: 0.6 }, { clipPath: `circle(${far + 20}px ${at})`, opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' });
   }
   dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
+  // Beside the window, the page behind stays still.
+  dlg.addEventListener('wheel', (e) => e.target === dlg && !e.ctrlKey && e.preventDefault(), { passive: false });
   shut.onclick = () => dlg.close();
   dlg.addEventListener('close', () => {
     if (dlg.open || now < 0) return;
     home();
     doors[now].b.focus({ preventScroll: true });
     now = -1;
+    nvHash('projects');
   });
+  // A link to one project (#helpdesk) goes to the circle and opens it.
+  function visit() {
+    const i = cards.findIndex((c) => c.id === location.hash.slice(1));
+    if (off || i < 0 || i === now) return;
+    if (dlg.open) {
+      const id = cards[i].id;
+      dlg.addEventListener('close', () => (nvHash(id), visit()), { once: true });
+      return dlg.close();
+    }
+    document.getElementById('projects').scrollIntoView({ behavior: 'instant' });
+    open(i);
+  }
+  addEventListener('hashchange', visit);
+  if (document.readyState === 'complete') visit();
+  else addEventListener('load', visit, { once: true });
   // Every card goes back to its place in the list.
   const home = () => cards.forEach((c, i) => c.parentNode !== list && list.insertBefore(c, cards.slice(i + 1).find((n) => n.parentNode === list) || null));
   addEventListener('beforeprint', () => dlg.open || home());
@@ -322,7 +342,6 @@
     });
 
   // Back to the plain grid of cards.
-  let off = false;
   function giveUp() {
     if (off) return;
     off = true;
@@ -403,7 +422,7 @@
     pm.dispose();
     await pause();
 
-    const M = (c, rough, metal, o) => new T.MeshStandardMaterial({ color: hex(c), roughness: rough, metalness: metal, ...o });
+    const M = (c, rough, metal = 0, o) => new T.MeshStandardMaterial({ color: hex(c), roughness: rough, metalness: metal, ...o });
     const shell = M('#e9dfcd', 0.34, 0.02);
     const dark = M('#2a2621', 0.5, 0.35);
     const glass = M('#0c0a08', 0.08, 0.3);

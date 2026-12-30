@@ -105,7 +105,7 @@
       <div class="bar wrap">
         <a class="brand" href="#top"
           ><span class="mark" aria-hidden="true">NV</span
-          ><span class="bn">Vouchlang</span></a
+          ><span class="bn" translate="no">Vouchlang</span></a
         >
         <nav id="menu" aria-label="Main">
           <a href="#about"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></svg><span data-t="nav.about">About</span></a>
@@ -162,14 +162,15 @@
       <div class="progress" id="progress" aria-hidden="true"></div>
     </header>
 
+    <main>
     <section class="hero" id="top">
       <div class="hero-grid wrap">
         <div class="intro">
-          <h1 style="--i: 1" data-t="hero.title">I’m Narom Vouchlang</h1>
-          <p class="alt-name" lang="km" data-only="en" style="--i: 2">
+          <h1 style="--i: 1" data-t="hero.title">I’m <span translate="no">Narom Vouchlang</span></h1>
+          <p class="alt-name" translate="no" lang="km" data-only="en" style="--i: 2">
             ណារុំ វួចឡាង
           </p>
-          <p class="alt-name" lang="en" data-only="km" style="--i: 2">
+          <p class="alt-name" translate="no" lang="en" data-only="km" style="--i: 2">
             Narom Vouchlang
           </p>
           <p class="lead" style="--i: 3" data-t="hero.lead">
@@ -197,10 +198,10 @@
              orrery. Minimal hides them. -->
         <div class="hero-pic">
           <a class="hc-me" href="#about">
-            <span class="me-fig"><img src="images/me-robot.webp" width="720" height="988" alt="" /></span>
+            <span class="me-fig"><img src="images/me-robot.webp" width="720" height="988" alt="" fetchpriority="high" /></span>
             <span class="me-say">
               <span class="hc-t" data-t="chip.lect">IT lecturer at USEA</span>
-              <span class="hc-s" lang="en">Flutter&nbsp;· Laravel&nbsp;· MySQL</span>
+              <span class="hc-s" lang="en" translate="no">Flutter&nbsp;· Laravel&nbsp;· MySQL</span>
             </span>
             <span class="hc-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
           </a>
@@ -212,7 +213,6 @@
           </a>
         </div>
       </div>
-      <p class="wordmark" aria-hidden="true">Vouchlang</p>
       <p class="hero-where orrery-only" data-t="hero.where">University of South-East Asia · Cambodia</p>
       <a class="scroll-cue orrery-only" href="#about" aria-hidden="true" tabindex="-1"><span data-t="hero.scroll">Scroll</span></a>
       <svg
@@ -265,7 +265,7 @@
     </section>
 
     <div class="marquee" aria-hidden="true">
-      <div class="track">
+      <div class="track" translate="no">
         <span>Flutter</span><span>Dart</span><span>HTML</span><span>CSS</span
         ><span>Tailwind</span><span>PHP</span><span>MySQL</span
         ><span>Figma</span><span>Laravel</span> <span>Flutter</span
@@ -275,7 +275,8 @@
       </div>
     </div>
 
-    <main>
+    <!-- The sections below the opening. The road is measured inside this box. -->
+    <div class="sects">
       <!-- Road: drawn by js/main.js from the section positions. Decoration only. -->
       <svg class="road" id="road" aria-hidden="true" focusable="false">
         <path class="road-edge" />
@@ -324,12 +325,14 @@
               width="960"
               height="1200"
               alt="Photo of Narom Vouchlang in a light blue shirt and dark tie"
+              loading="lazy"
+              decoding="async"
               id="photo"
             />
           </div>
           <figcaption class="plate">
             <b data-t="chip.lect">IT lecturer at USEA</b>
-            <span lang="en">Flutter · Laravel · MySQL</span>
+            <span lang="en" translate="no">Flutter · Laravel · MySQL</span>
           </figcaption>
         </figure>
           <div class="rv wide">
@@ -385,7 +388,7 @@
           </div>
 
           <div class="pj-list">
-            <article class="pj card rv">
+            <article class="pj card rv" id="usea-app">
               <div class="pj-text">
                 <div class="pj-meta">
                   <span class="when"
@@ -418,7 +421,7 @@
                     ><span data-t="ua.n3">languages</span>
                   </div>
                 </div>
-                <ul class="tags" lang="en">
+                <ul class="tags" lang="en" translate="no">
                   <li>Flutter</li>
                   <li>Dart</li>
                   <li>GetX</li>
@@ -429,7 +432,7 @@
                     href="https://play.google.com/store/apps/details?id=com.edu.usea_app"
                     target="_blank"
                     rel="noopener"
-                    ><span lang="en">Google Play</span
+                    ><span lang="en" translate="no">Google Play</span
                     ><svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M7 17 17 7M9 7h8v8" /></svg
                   ></a>
@@ -438,7 +441,7 @@
                     href="https://apps.apple.com/kh/app/university-of-south-east-asia/id6469110623"
                     target="_blank"
                     rel="noopener"
-                    ><span lang="en">App Store</span
+                    ><span lang="en" translate="no">App Store</span
                     ><svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M7 17 17 7M9 7h8v8" /></svg
                   ></a>
@@ -482,7 +485,7 @@
               </div>
             </article>
 
-            <article class="pj card rv">
+            <article class="pj card rv" id="helpdesk">
               <div class="pj-text">
                 <div class="pj-meta">
                   <span class="when"
@@ -513,7 +516,7 @@
                     ><span data-t="hd.n3">user roles</span>
                   </div>
                 </div>
-                <ul class="tags" lang="en">
+                <ul class="tags" lang="en" translate="no">
                   <li>Laravel</li>
                   <li>MySQL</li>
                   <li>Figma</li>
@@ -525,7 +528,7 @@
                     <i></i><i></i><i></i><span lang="en">USEA Helpdesk · sample data</span>
                   </div>
                   <button class="shot-view" id="shotOpen" type="button" aria-label="Open a larger view">
-                    <img class="on" src="images/helpdesk/login.webp" width="1200" height="750" decoding="async"
+                    <img class="on" src="images/helpdesk/login.webp" width="1200" height="750" loading="lazy" decoding="async"
                       alt="Helpdesk sign-in screen with the University of South-East Asia name and the system’s three main features"
                       data-alt-km="ផ្ទាំងចូលប្រព័ន្ធជំនួយបច្ចេកទេស ដែលមានឈ្មោះសាកលវិទ្យាល័យ និងមុខងារសំខាន់ៗទាំងបី" />
                     <img src="images/helpdesk/dashboard.webp" width="1200" height="750" loading="lazy" decoding="async"
@@ -548,7 +551,7 @@
               </div>
             </article>
 
-            <article class="pj card rv">
+            <article class="pj card rv" id="self-evaluation">
               <div class="pj-text">
                 <div class="pj-meta">
                   <span class="when"
@@ -593,7 +596,7 @@
                     <strong id="dt"></strong>
                   </div>
                   <div class="meter" id="dm" hidden><i></i></div>
-                  <div class="rate" id="dr"></div>
+                  <div class="rate" id="dr" role="group" aria-labelledby="dt"></div>
                   <div class="ends" id="de">
                     <span data-t="demo.lo">Not yet</span
                     ><span data-t="demo.hi">Very well</span>
@@ -605,7 +608,7 @@
               </div>
             </article>
 
-            <article class="pj card rv">
+            <article class="pj card rv" id="homework-check">
               <div class="pj-text">
                 <div class="pj-meta">
                   <span class="when"
@@ -623,7 +626,7 @@
                   the checker has to allow for that, and it should run without
                   paid AI services.
                 </p>
-                <ul class="tags" lang="en">
+                <ul class="tags" lang="en" translate="no">
                   <li>Python</li>
                   <li>MySQL</li>
                 </ul>
@@ -674,7 +677,7 @@
           <div class="classes">
             <div class="rv" style="--d: 2">
               <ul class="courses">
-                <li>
+                <li id="computer-for-administration">
                   <h3 lang="en">Computer for Administration</h3>
                   <p class="term" data-t="tc.t1">Year 1, Semester 1</p>
                   <p data-t="tc.c3">
@@ -692,7 +695,7 @@
                     <li data-t="tc.l6"><b>14</b> Internet and email</li>
                   </ul>
                 </li>
-                <li>
+                <li id="web-app-development">
                   <h3 lang="en">Web App Development I</h3>
                   <p class="term" data-t="tc.t2">Year 1, Semester 2</p>
                   <p data-t="tc.c2">
@@ -701,13 +704,13 @@
                   <!-- Lessons: shown when a book is opened in Modern (js/books.js). -->
                   <h4 class="lessons-h" data-t="tc.top">Topics</h4>
                   <ul class="lessons">
-                    <li lang="en">HTML</li>
-                    <li lang="en">CSS</li>
-                    <li lang="en">Tailwind</li>
+                    <li lang="en" translate="no">HTML</li>
+                    <li lang="en" translate="no">CSS</li>
+                    <li lang="en" translate="no">Tailwind</li>
                     <li data-t="tc.seo">The basics of SEO</li>
                   </ul>
                 </li>
-                <li>
+                <li id="hybrid-app-development">
                   <h3 lang="en">Hybrid App Development</h3>
                   <p class="term" data-t="tc.t3">Year 4, Semester 1</p>
                   <p data-t="tc.c1">
@@ -717,8 +720,8 @@
                   <!-- Lessons: shown when a book is opened in Modern (js/books.js). -->
                   <h4 class="lessons-h" data-t="tc.top">Topics</h4>
                   <ul class="lessons">
-                    <li lang="en">Flutter</li>
-                    <li lang="en">Dart</li>
+                    <li lang="en" translate="no">Flutter</li>
+                    <li lang="en" translate="no">Dart</li>
                     <li lang="en">Layouts</li>
                     <li lang="en">Widgets</li>
                     <li lang="en">State management</li>
@@ -762,14 +765,14 @@
           <div class="sk rv" style="--d: 1">
             <div class="sk-row">
               <h3 data-t="sk.mobile">Mobile</h3>
-              <ul class="chips" lang="en">
+              <ul class="chips" lang="en" translate="no">
                 <li>Flutter</li>
                 <li>Dart</li>
               </ul>
             </div>
             <div class="sk-row">
               <h3 data-t="sk.web">Web</h3>
-              <ul class="chips" lang="en">
+              <ul class="chips" lang="en" translate="no">
                 <li>HTML</li>
                 <li>CSS</li>
                 <li>Tailwind</li>
@@ -779,14 +782,14 @@
             <div class="sk-row">
               <h3 data-t="sk.data">Data</h3>
               <ul class="chips">
-                <li lang="en">MySQL</li>
+                <li lang="en" translate="no">MySQL</li>
                 <li data-t="sk.db">Database design</li>
               </ul>
             </div>
             <div class="sk-row">
               <h3 data-t="sk.design">Design and analysis</h3>
               <ul class="chips">
-                <li lang="en">Figma</li>
+                <li lang="en" translate="no">Figma</li>
                 <li data-t="sk.uc">Use cases</li>
                 <li data-t="sk.dfd">Data flow diagrams</li>
                 <li data-t="sk.erd">ER diagrams</li>
@@ -794,7 +797,7 @@
             </div>
             <div class="sk-row">
               <h3 data-t="sk.learn">Learning now</h3>
-              <ul class="chips" lang="en">
+              <ul class="chips" lang="en" translate="no">
                 <li><span class="pulse" aria-hidden="true"></span>Laravel</li>
               </ul>
             </div>
@@ -802,10 +805,10 @@
           </div>
         </div>
       </section>
+    </div>
     </main>
 
     <footer class="contact" id="contact">
-      <p class="wordmark orrery-only" aria-hidden="true">Vouchlang</p>
       <div class="wrap">
         <div class="post" id="post">
           <div class="post-msg">
@@ -817,10 +820,11 @@
           </div>
           <div class="post-to">
             <ul id="links"></ul>
+            <p class="sr" id="said" role="status"></p>
           </div>
         </div>
         <div class="foot">
-          <span data-t="ft.copy">© 2026 Narom Vouchlang</span
+          <span data-t="ft.copy" translate="no">© 2026 Narom Vouchlang</span
           ><a href="#top" data-t="ft.top">Back to top</a>
         </div>
       </div>

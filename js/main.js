@@ -19,6 +19,16 @@
   };
   const anyLink = 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1';
   UI.en.alt = $('photo').alt;
+  // Pause and play, for the Helpdesk pictures.
+  window.nvPause = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M9 6v12M15 6v12"/><path class="pl" d="M8.5 5.5v13l10-6.5z"/></svg>';
+  // The address of one project or class (#helpdesk), so it can be shared. js/portals.js and js/books.js use it.
+  window.nvHash = (id) => {
+    try {
+      const u = new URL(location.href);
+      u.hash = id;
+      history.replaceState(history.state, '', u);
+    } catch (e) {}
+  };
 
   // Contact links
   function renderLinks() {
@@ -47,6 +57,7 @@
         a.querySelector('.k').textContent = u[k];
         // A long address may only break before its @.
         const [name, ...rest] = shown.split(/(?=@)/);
+        a.querySelector('.v').translate = false;
         a.querySelector('.v').append(name, ...rest.flatMap((s) => [document.createElement('wbr'), s]));
         li.append(a);
         if (k === 'email' && navigator.clipboard) {
@@ -54,13 +65,28 @@
           b.type = 'button';
           b.className = 'copy';
           b.textContent = u.copy;
+          b.setAttribute('aria-label', u.copyEmail);
+          // Say what happened on the button, and to screen readers in #said.
+          let back = 0;
+          const tell = (short, long) => {
+            b.textContent = UI[L][short];
+            b.setAttribute('aria-label', UI[L][short]);
+            $('said').textContent = '';
+            setTimeout(() => ($('said').textContent = UI[L][long]), 60);
+            clearTimeout(back);
+            back = setTimeout(() => {
+              b.textContent = UI[L].copy;
+              b.setAttribute('aria-label', UI[L].copyEmail);
+            }, 2400);
+          };
           b.onclick = () =>
             navigator.clipboard.writeText(v).then(
+              () => tell('copied', 'copiedEmail'),
               () => {
-                b.textContent = UI[L].copied;
-                setTimeout(() => (b.textContent = UI[L].copy), 1800);
+                // The browser said no: select the address, ready to copy by hand.
+                getSelection().selectAllChildren(a.querySelector('.v'));
+                tell('picked', 'pickedEmail');
               },
-              () => {},
             );
           li.append(b);
         }
@@ -96,6 +122,8 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = typeof n === 'number' ? num(n) : n;
+        // "1 of 5, Not yet": the ends of the scale have a meaning.
+        if (!done) b.setAttribute('aria-label', UI[L].rate(n) + (n === 1 ? ', ' + $('de').firstElementChild.textContent : n === 5 ? ', ' + $('de').lastElementChild.textContent : ''));
         b.onclick = () => {
           if (done) {
             qi = total = 0;
@@ -195,7 +223,11 @@
     const nio = new IntersectionObserver(
       () => {
         const now = current();
-        links.forEach((a) => a.classList.toggle('active', a === now));
+        links.forEach((a) => {
+          a.classList.toggle('active', a === now);
+          if (a === now) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
@@ -255,10 +287,21 @@
     shotImgs.forEach((im, j) => im.classList.toggle('on', j === k));
     shotBtns.forEach((b, j) => b.setAttribute('aria-pressed', j === k));
   };
+  // A pause button on the window's bar. Without autoplay (reduced motion) there is nothing to pause.
+  const shotPlay = document.createElement('button');
+  shotPlay.type = 'button';
+  shotPlay.className = 'shot-play';
+  shotPlay.innerHTML = window.nvPause;
+  const sayShots = () => {
+    shotPlay.classList.toggle('off', picked);
+    shotPlay.setAttribute('aria-label', UI[L][picked ? 'playShots' : 'stopShots']);
+  };
+  if (!reduce && hasIO) shotBox.append(shotPlay);
   const stopShots = () => {
     clearInterval(shotTimer);
     shotTimer = null;
     shotBox.classList.remove('playing');
+    sayShots();
   };
   const playShots = () => {
     if (reduce || picked || shotTimer) return;
@@ -266,6 +309,11 @@
     shotTimer = setInterval(() => showShot((si + 1) % shotImgs.length), 4000);
   };
   shotBtns.forEach((b, j) => (b.onclick = () => { picked = true; stopShots(); showShot(j); }));
+  shotPlay.onclick = () => {
+    picked = !picked;
+    stopShots();
+    playShots();
+  };
   if (hasIO)
     new IntersectionObserver(([e]) => (e.isIntersecting ? playShots() : stopShots()), { threshold: 0.4 }).observe(shotBox);
   const dlg = $('shotDlg');
@@ -286,6 +334,11 @@
   document.querySelectorAll('.thumb').forEach((b) => (b.onclick = () => openZoom(b.querySelector('img'), b.querySelector('span').textContent, b)));
   $('shotClose').onclick = () => dlg.close();
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  // The page behind stays still. Pinching to zoom the picture still works.
+  dlg.addEventListener('wheel', (e) => e.ctrlKey || e.preventDefault(), { passive: false });
+  dlg.addEventListener('touchmove', (e) => {
+    if (e.cancelable && e.touches.length === 1 && (window.visualViewport?.scale ?? 1) <= 1.01) e.preventDefault();
+  }, { passive: false });
   dlg.addEventListener('close', () => (zoomFrom || $('shotOpen')).focus({ preventScroll: true }));
   const altImgs = [...document.querySelectorAll('img[data-alt-km]')];
   altImgs.forEach((im) => (im.dataset.altEn = im.alt));
@@ -678,6 +731,7 @@
     $('shotOpen').setAttribute('aria-label', UI[l].zoom);
     shotBox.querySelector('.shot-tabs').setAttribute('aria-label', UI[l].screens);
     ua.querySelector('.ph-seg').setAttribute('aria-label', UI[l].who);
+    sayShots();
     paintTheme(root.dataset.theme);
     paintLook();
     document
@@ -709,7 +763,7 @@
         if (b.dataset.lang === L) return;
         langBtns.forEach((x) => x.setAttribute('aria-pressed', x === b)); // the button answers at once
         // Khmer lines are taller: keep what the visitor is reading at the same height.
-        const mark = scrollY > 200 && nodes.find((n) => n.offsetHeight && n.closest('main') && n.getBoundingClientRect().top > 90);
+        const mark = scrollY > 200 && nodes.find((n) => n.offsetHeight && n.closest('.sects') && n.getBoundingClientRect().top > 90);
         melt(() => {
           const y = mark && mark.getBoundingClientRect().top;
           setLang(b.dataset.lang, true);
